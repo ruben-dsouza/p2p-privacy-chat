@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   BackHandler,
   FlatList,
   Image,
@@ -22,6 +23,92 @@ import { useColors } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
+
+function AnimatedBubbleWrapper({
+  mine,
+  children,
+}: {
+  mine: boolean;
+  children: React.ReactNode;
+}) {
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(anim, {
+      toValue: 1,
+      useNativeDriver: true,
+      damping: 18,
+      stiffness: 240,
+      mass: 0.75,
+    }).start();
+  }, [anim]);
+
+  const translateY = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
+  const scale = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.95, 1],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.messageLine,
+        mine ? styles.messageMine : styles.messageTheirs,
+        { opacity: anim, transform: [{ translateY }, { scale }] },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+function TypingDots({ color }: { color: string }) {
+  const d1 = useRef(new Animated.Value(0.35)).current;
+  const d2 = useRef(new Animated.Value(0.35)).current;
+  const d3 = useRef(new Animated.Value(0.35)).current;
+
+  useEffect(() => {
+    const pulse = (val: Animated.Value, delay: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(val, { toValue: 1, duration: 280, useNativeDriver: true }),
+          Animated.timing(val, { toValue: 0.35, duration: 280, useNativeDriver: true }),
+          Animated.delay(360 - delay),
+        ]),
+      );
+    const a1 = pulse(d1, 0);
+    const a2 = pulse(d2, 140);
+    const a3 = pulse(d3, 280);
+    a1.start();
+    a2.start();
+    a3.start();
+    return () => {
+      a1.stop();
+      a2.stop();
+      a3.stop();
+    };
+  }, [d1, d2, d3]);
+
+  return (
+    <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+      {[d1, d2, d3].map((val, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: color,
+            opacity: val,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
 
 function timeLabel(timestamp: number): string {
   return new Date(timestamp).toLocaleTimeString([], {
@@ -306,12 +393,7 @@ export default function ChatScreen() {
     const metaColor = mine ? 'rgba(255, 255, 255, 0.78)' : colors.mutedForeground;
 
     return (
-      <View
-        style={[
-          styles.messageLine,
-          mine ? styles.messageMine : styles.messageTheirs,
-        ]}
-      >
+      <AnimatedBubbleWrapper mine={mine}>
         <View
           style={[
             styles.bubble,
@@ -457,7 +539,7 @@ export default function ChatScreen() {
             ) : null}
           </View>
         </View>
-      </View>
+      </AnimatedBubbleWrapper>
     );
   };
 
@@ -609,6 +691,13 @@ export default function ChatScreen() {
           data={chatMessages}
           keyExtractor={(item) => item.id}
           renderItem={renderMessage}
+          ListHeaderComponent={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 10 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+              <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>Today</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+            </View>
+          }
           contentContainerStyle={styles.messageList}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
@@ -618,11 +707,7 @@ export default function ChatScreen() {
       {typing[contact.id] ? (
         <View style={{ paddingHorizontal: 16, paddingVertical: 6, backgroundColor: colors.background }}>
           <View style={[styles.typingPill, { backgroundColor: colors.card, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }]}>
-            <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary }} />
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.65 }} />
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.35 }} />
-            </View>
+            <TypingDots color={colors.primary} />
             <Text style={[styles.typingText, { color: colors.foreground }]}>
               {contact.displayName} is typing…
             </Text>
