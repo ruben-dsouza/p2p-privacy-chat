@@ -20,6 +20,7 @@ import AudioControl from '@/components/AudioControl';
 import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
+import { resolveIdentityUsername } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
 
 function timeLabel(timestamp: number): string {
@@ -300,8 +301,9 @@ export default function ChatScreen() {
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
     const mine = item.direction === 'outgoing';
-    const bubbleColor = mine ? colors.accent : colors.card;
-    const bubbleBorder = mine ? colors.primary : colors.border;
+    const bubbleBg = mine ? colors.primary : colors.card;
+    const textColor = mine ? colors.primaryForeground : colors.foreground;
+    const metaColor = mine ? 'rgba(255, 255, 255, 0.78)' : colors.mutedForeground;
 
     return (
       <View
@@ -314,8 +316,9 @@ export default function ChatScreen() {
           style={[
             styles.bubble,
             {
-              backgroundColor: bubbleColor,
-              borderColor: bubbleBorder,
+              backgroundColor: bubbleBg,
+              borderColor: mine ? colors.primary : colors.border,
+              borderWidth: mine ? 0 : 1,
               borderBottomRightRadius: mine ? 5 : 18,
               borderBottomLeftRadius: mine ? 18 : 5,
             },
@@ -372,10 +375,10 @@ export default function ChatScreen() {
                   marginTop: 6,
                 }}
               >
-                <Feather name="download" size={13} color={colors.primary} />
+                <Feather name="download" size={13} color={textColor} />
                 <Text
                   numberOfLines={1}
-                  style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}
+                  style={{ fontSize: 11.5, fontWeight: '700', color: textColor }}
                 >
                   Save {item.content.fileName ?? 'video.mp4'}
                 </Text>
@@ -399,25 +402,23 @@ export default function ChatScreen() {
                 paddingVertical: 8,
                 paddingHorizontal: 10,
                 borderRadius: 12,
-                backgroundColor: colors.secondary,
-                borderWidth: 1,
-                borderColor: colors.border,
+                backgroundColor: mine ? 'rgba(0,0,0,0.14)' : colors.secondary,
                 marginBottom: 4,
               }}
             >
-              <Feather name="file-text" size={20} color={colors.primary} />
+              <Feather name="file-text" size={19} color={textColor} />
               <View style={{ flex: 1 }}>
                 <Text
                   numberOfLines={1}
-                  style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}
+                  style={{ fontSize: 13, fontWeight: '700', color: textColor }}
                 >
                   {item.content.fileName ?? 'Shared Document'}
                 </Text>
-                <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>
+                <Text style={{ fontSize: 10.5, color: metaColor }}>
                   Tap to download file
                 </Text>
               </View>
-              <Feather name="download" size={16} color={colors.primary} />
+              <Feather name="download" size={15} color={textColor} />
             </Pressable>
           ) : null}
 
@@ -428,43 +429,31 @@ export default function ChatScreen() {
             />
           ) : null}
           {item.content.text ? (
-            <Text style={[styles.messageText, { color: colors.foreground }]}>
+            <Text style={[styles.messageText, { color: textColor }]}>
               {item.content.text}
             </Text>
           ) : null}
           <View style={styles.messageMeta}>
             <Text
-              style={[styles.messageTime, { color: colors.mutedForeground }]}
+              style={[styles.messageTime, { color: metaColor }]}
             >
               {timeLabel(item.createdAt)}
             </Text>
             {mine ? (
-              <View style={styles.statusChip}>
-                <Text
-                  accessibilityLabel={
-                    item.status === 'queued'
-                      ? 'Queued locally'
-                      : item.status === 'read'
-                        ? 'Read'
-                        : 'Delivered directly'
-                  }
-                  style={[
-                    styles.messageTick,
-                    {
-                      color:
-                        item.status === 'queued'
-                          ? '#F59E0B'
-                          : colors.primary,
-                    },
-                  ]}
-                >
-                  {item.status === 'queued'
-                    ? '✓ Queued'
+              <Text
+                accessibilityLabel={
+                  item.status === 'queued'
+                    ? 'Queued locally'
                     : item.status === 'read'
-                      ? '✓✓ Read'
-                      : '✓✓ Delivered'}
-                </Text>
-              </View>
+                      ? 'Read'
+                      : 'Delivered directly'
+                }
+                style={[styles.messageTick, { color: metaColor }]}
+              >
+                {item.status === 'queued'
+                  ? '✓'
+                  : '✓✓'}
+              </Text>
             ) : null}
           </View>
         </View>
@@ -485,6 +474,8 @@ export default function ChatScreen() {
     );
   }
 
+  const handle = resolveIdentityUsername(contact);
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View
@@ -492,6 +483,7 @@ export default function ChatScreen() {
           styles.chatHeader,
           {
             paddingTop: Math.max(insets.top, 12) + 4,
+            backgroundColor: colors.panel,
             borderBottomColor: colors.border,
           },
         ]}
@@ -501,25 +493,23 @@ export default function ChatScreen() {
           accessibilityLabel="Back to chats"
           style={styles.backButton}
         >
-          <Feather name="arrow-left" size={21} color={colors.foreground} />
+          <Feather name="chevron-left" size={23} color={colors.mutedForeground} />
         </Pressable>
         <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
           <Text style={[styles.avatarText, { color: colors.accentForeground }]}>
-            {contact.displayName.slice(0, 1).toUpperCase()}
+            {contact.displayName.slice(0, 2).toUpperCase()}
           </Text>
-          <View
-            style={[
-              styles.dot,
-              {
-                backgroundColor: isConnected
-                  ? colors.primary
-                  : status === 'searching'
-                    ? '#F59E0B'
-                    : colors.mutedForeground,
-                borderColor: colors.background,
-              },
-            ]}
-          />
+          {isConnected ? (
+            <View
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: colors.primary,
+                  borderColor: colors.panel,
+                },
+              ]}
+            />
+          ) : null}
         </View>
         <View style={styles.headerCopy}>
           <Text
@@ -528,26 +518,17 @@ export default function ChatScreen() {
           >
             {contact.displayName}
           </Text>
-          <View style={styles.statusLine}>
-            <MaterialCommunityIcons
-              name="shield-lock"
-              size={11}
-              color={colors.primary}
-            />
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.connectionText,
-                {
-                  color: isConnected ? colors.primary : colors.mutedForeground,
-                },
-              ]}
-            >
-              {isConnected
-                ? 'Live · Direct tunnel'
-                : 'Waiting for peer…'}
-            </Text>
-          </View>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.connectionText,
+              {
+                color: isConnected ? colors.primary : colors.mutedForeground,
+              },
+            ]}
+          >
+            {isConnected ? `Online · @${handle}` : `@${handle} · Waiting for peer`}
+          </Text>
         </View>
 
         <Pressable
@@ -557,13 +538,11 @@ export default function ChatScreen() {
           style={[
             styles.headerActionBtn,
             {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
               opacity: isConnected ? 1 : 0.42,
             },
           ]}
         >
-          <Feather name="phone-call" size={16} color={colors.primary} />
+          <Feather name="phone" size={17} color={colors.mutedForeground} />
         </Pressable>
         <Pressable
           accessibilityLabel="Start video call"
@@ -572,13 +551,11 @@ export default function ChatScreen() {
           style={[
             styles.headerActionBtn,
             {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
               opacity: isConnected ? 1 : 0.42,
             },
           ]}
         >
-          <Feather name="video" size={17} color={colors.primary} />
+          <Feather name="video" size={18} color={colors.mutedForeground} />
         </Pressable>
         <Pressable
           accessibilityLabel="Verify security number"
@@ -588,10 +565,7 @@ export default function ChatScreen() {
               params: { id: contact.id },
             })
           }
-          style={[
-            styles.headerActionBtn,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
+          style={styles.headerActionBtn}
         >
           <MaterialCommunityIcons
             name="shield-check-outline"
@@ -645,9 +619,9 @@ export default function ChatScreen() {
         <View style={{ paddingHorizontal: 16, paddingVertical: 6, backgroundColor: colors.background }}>
           <View style={[styles.typingPill, { backgroundColor: colors.card, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }]}>
             <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary }} />
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.65 }} />
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.35 }} />
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary }} />
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.65 }} />
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, opacity: 0.35 }} />
             </View>
             <Text style={[styles.typingText, { color: colors.foreground }]}>
               {contact.displayName} is typing…
@@ -660,11 +634,11 @@ export default function ChatScreen() {
         style={[
           styles.composerWrap,
           {
-            backgroundColor: colors.card,
+            backgroundColor: colors.panel,
             borderTopColor: colors.border,
             paddingBottom: Math.max(
               insets.bottom,
-              Platform.OS === 'web' ? 24 : 10,
+              Platform.OS === 'web' ? 20 : 10,
             ),
           },
         ]}
@@ -674,15 +648,12 @@ export default function ChatScreen() {
             onPress={() => void handlePickAttachment()}
             disabled={uploadingFile}
             accessibilityLabel="Attach photo, video, or file"
-            style={[
-              styles.composerIcon,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
+            style={styles.composerIcon}
           >
             {uploadingFile ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Feather name="plus" size={20} color={colors.foreground} />
+              <Feather name="paperclip" size={18} color={colors.mutedForeground} />
             )}
           </Pressable>
           <TextInput
@@ -690,8 +661,8 @@ export default function ChatScreen() {
             onChangeText={handleDraftChange}
             placeholder={
               isConnected
-                ? 'Encrypted message…'
-                : 'Message (will send when connected)…'
+                ? 'Write a message'
+                : 'Write a message (queues until online)'
             }
             placeholderTextColor={colors.mutedForeground}
             multiline
@@ -699,7 +670,7 @@ export default function ChatScreen() {
             style={[
               styles.input,
               {
-                backgroundColor: colors.card,
+                backgroundColor: colors.input,
                 borderColor: colors.border,
                 color: colors.foreground,
               },
@@ -726,8 +697,8 @@ export default function ChatScreen() {
                 />
               ) : (
                 <Feather
-                  name="arrow-up"
-                  size={20}
+                  name="send"
+                  size={16}
                   color={colors.primaryForeground}
                 />
               )}
@@ -744,16 +715,14 @@ export default function ChatScreen() {
                   backgroundColor: recording
                     ? colors.destructive
                     : colors.secondary,
-                  borderColor: colors.border,
-                  borderWidth: 1,
                 },
               ]}
             >
               <Feather
                 name={recording ? 'square' : 'mic'}
-                size={17}
+                size={16}
                 color={
-                  recording ? colors.destructiveForeground : colors.primary
+                  recording ? colors.destructiveForeground : colors.mutedForeground
                 }
               />
             </Pressable>
@@ -768,58 +737,51 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   notFound: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   chatHeader: {
-    minHeight: 64,
+    minHeight: 60,
     paddingHorizontal: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 8,
   },
   backButton: {
-    width: 34,
-    height: 38,
+    width: 32,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatar: {
     width: 38,
     height: 38,
-    borderRadius: 13,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 15, fontWeight: '800' },
+  avatarText: { fontSize: 13.5, fontWeight: '700' },
   dot: {
     position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 11,
-    height: 11,
-    borderRadius: 6,
+    right: 0,
+    bottom: 0,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     borderWidth: 2,
   },
   headerCopy: { flex: 1, minWidth: 0 },
-  contactName: { fontSize: 15, fontWeight: '800' },
-  statusLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 1,
-  },
-  connectionText: { fontSize: 11, fontWeight: '600' },
+  contactName: { fontSize: 14.5, fontWeight: '700' },
+  connectionText: { fontSize: 11.5, marginTop: 1 },
   headerActionBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    borderWidth: 1,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
   messageList: {
     flexGrow: 1,
     justifyContent: 'flex-end',
-    paddingHorizontal: 13,
+    paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 16,
   },
@@ -831,38 +793,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   lockIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 20,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
-  emptyTitle: { fontSize: 16, textAlign: 'center', fontWeight: '800' },
+  emptyTitle: { fontSize: 16, textAlign: 'center', fontWeight: '700' },
   emptyCopy: {
     marginTop: 8,
-    fontSize: 12,
+    fontSize: 12.5,
     textAlign: 'center',
     lineHeight: 18,
   },
   typingPill: {
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    marginBottom: 8,
+    marginBottom: 6,
   },
-  typingText: { fontSize: 11, fontWeight: '700' },
+  typingText: { fontSize: 11.5, fontWeight: '600' },
   messageLine: { flexDirection: 'row', marginVertical: 4 },
   messageMine: { justifyContent: 'flex-end' },
   messageTheirs: { justifyContent: 'flex-start' },
   bubble: {
-    maxWidth: '82%',
-    minWidth: 96,
+    maxWidth: '78%',
+    minWidth: 84,
     borderRadius: 18,
-    borderWidth: 1,
     paddingHorizontal: 13,
     paddingTop: 9,
     paddingBottom: 7,
@@ -879,15 +840,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
+    gap: 5,
+    marginTop: 3,
   },
-  messageTime: { fontSize: 9.5 },
-  statusChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  messageTick: { fontSize: 9.5, fontWeight: '800' },
+  messageTime: { fontSize: 10 },
+  messageTick: { fontSize: 10.5, fontWeight: '800', letterSpacing: -1 },
   composerWrap: {
     borderTopWidth: 1,
     paddingHorizontal: 12,
@@ -899,29 +856,27 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   composerIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    borderWidth: 1,
+    width: 38,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
   input: {
     flex: 1,
     maxHeight: 130,
-    minHeight: 42,
+    minHeight: 40,
     borderWidth: 1,
     borderRadius: 16,
     paddingHorizontal: 14,
-    paddingTop: 10,
-    paddingBottom: 10,
-    fontSize: 14,
+    paddingTop: 9,
+    paddingBottom: 9,
+    fontSize: 13.5,
     textAlignVertical: 'center',
   },
   sendButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },

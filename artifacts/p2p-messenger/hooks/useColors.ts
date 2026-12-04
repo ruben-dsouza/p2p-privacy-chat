@@ -2,8 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import colors, { ColorPalette, THEMES, ThemeId, ThemeMode } from '@/constants/colors';
 
-const STORAGE_THEME_KEY = 'p2p_messenger_theme_id_v2';
-const STORAGE_MODE_KEY = 'p2p_messenger_theme_mode_v2';
+const STORAGE_THEME_KEY = 'p2p_messenger_theme_id_v3';
+const STORAGE_MODE_KEY = 'p2p_messenger_theme_mode_v3';
 
 interface ThemeContextValue {
   themeId: ThemeId;
@@ -14,16 +14,16 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  themeId: 'startup',
-  themeMode: 'dark',
-  palette: THEMES.startup.dark,
+  themeId: 'sage',
+  themeMode: 'light',
+  palette: THEMES.sage.light,
   setThemeId: () => {},
   setThemeMode: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeIdState] = useState<ThemeId>('startup');
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('dark');
+  const [themeId, setThemeIdState] = useState<ThemeId>('sage');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
 
   useEffect(() => {
     let mounted = true;
@@ -56,7 +56,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     void AsyncStorage.setItem(STORAGE_MODE_KEY, mode).catch(() => {});
   }, []);
 
-  const palette = THEMES[themeId]?.[themeMode] ?? THEMES.startup.dark;
+  const palette = THEMES[themeId]?.[themeMode] ?? THEMES.sage.light;
 
   const value = useMemo(
     () => ({
@@ -84,11 +84,11 @@ export function useThemeSettings() {
 
 export function useColors() {
   const ctx = useContext(ThemeContext);
-  const palette = ctx.palette ?? THEMES.startup.dark;
+  const palette = ctx.palette ?? THEMES.sage.light;
   return {
     ...palette,
     radius: colors.radius,
-    themeId: ctx.themeId ?? 'startup',
-    themeMode: ctx.themeMode ?? 'dark',
+    themeId: ctx.themeId ?? 'sage',
+    themeMode: ctx.themeMode ?? 'light',
   };
 }
