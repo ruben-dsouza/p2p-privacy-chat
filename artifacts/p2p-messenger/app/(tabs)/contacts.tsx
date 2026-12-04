@@ -36,6 +36,7 @@ export default function ContactsScreen() {
     connectionStatus,
     refreshDirectory,
     addContact,
+    renameContact,
     removeContact,
     reconnectContact,
   } = useMessenger();
@@ -103,6 +104,32 @@ export default function ContactsScreen() {
       );
     } finally {
       setAddingId(null);
+    }
+  };
+
+  const promptRename = (contact: Contact) => {
+    if (typeof Alert.prompt === "function") {
+      Alert.prompt(
+        "Set local nickname",
+        `Choose a private local name for @${resolveIdentityUsername(contact)}`,
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Save",
+            onPress: (val?: string) => {
+              if (val !== undefined) void renameContact(contact.id, val);
+            },
+          },
+        ],
+        "plain-text",
+        contact.alias ?? contact.displayName,
+      );
+    } else if (typeof window !== "undefined" && typeof window.prompt === "function") {
+      const val = window.prompt(
+        `Local nickname for @${resolveIdentityUsername(contact)}:`,
+        contact.alias ?? contact.displayName,
+      );
+      if (val !== null) void renameContact(contact.id, val);
     }
   };
 
@@ -444,6 +471,18 @@ export default function ContactsScreen() {
                       <Feather name="refresh-cw" size={14} color={colors.primary} />
                     </Pressable>
                   ) : null}
+
+                  <Pressable
+                    accessibilityLabel={`Rename ${item.displayName}`}
+                    onPress={() => promptRename(item)}
+                    style={styles.removeButton}
+                  >
+                    <Feather
+                      name="edit-2"
+                      size={15}
+                      color={colors.mutedForeground}
+                    />
+                  </Pressable>
 
                   <Pressable
                     accessibilityLabel={`Remove ${item.displayName}`}

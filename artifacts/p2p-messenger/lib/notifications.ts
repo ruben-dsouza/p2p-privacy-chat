@@ -18,6 +18,8 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   soundEnabled: true,
   readReceiptsEnabled: true,
   typingIndicatorsEnabled: true,
+  publicDirectoryEnabled: true,
+  incognitoMode: false,
 };
 
 export function loadPreferences(): AppPreferences {
@@ -27,14 +29,14 @@ export function loadPreferences(): AppPreferences {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<AppPreferences>;
         return {
-          notificationsEnabled:
-            parsed.notificationsEnabled ?? DEFAULT_PREFERENCES.notificationsEnabled,
-          soundEnabled: parsed.soundEnabled ?? DEFAULT_PREFERENCES.soundEnabled,
-          readReceiptsEnabled:
-            parsed.readReceiptsEnabled ?? DEFAULT_PREFERENCES.readReceiptsEnabled,
-          typingIndicatorsEnabled:
-            parsed.typingIndicatorsEnabled ?? DEFAULT_PREFERENCES.typingIndicatorsEnabled,
-        };
+      ...DEFAULT_PREFERENCES,
+      notificationsEnabled: Boolean(parsed.notificationsEnabled),
+      soundEnabled: parsed.soundEnabled !== false,
+      readReceiptsEnabled: parsed.readReceiptsEnabled !== false,
+      typingIndicatorsEnabled: parsed.typingIndicatorsEnabled !== false,
+      publicDirectoryEnabled: parsed.publicDirectoryEnabled !== false,
+      incognitoMode: parsed.incognitoMode === true,
+    };
       }
     } catch {
       // Ignore storage errors
