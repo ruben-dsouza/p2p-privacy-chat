@@ -2,15 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@/components/AppIcons';
 import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useColors } from '@/hooks/useColors';
+import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 
 type FloatingTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarProps) {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeInsets();
   const { messages } = useMessenger();
   const isLight = colors.themeMode === 'light';
   const [capsuleWidth, setCapsuleWidth] = useState(0);

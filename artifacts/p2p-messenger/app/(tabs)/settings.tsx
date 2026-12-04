@@ -13,9 +13,8 @@ import {
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import * as Clipboard from 'expo-clipboard';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ConnectionBanner from '@/components/ConnectionBanner';
-import { useColors, useThemeSettings } from '@/hooks/useColors';
+import { useColors, useSafeInsets, useThemeSettings } from '@/hooks/useColors';
 import { THEME_OPTIONS } from '@/constants/colors';
 import { useMessenger } from '@/context/MessengerContext';
 import { decryptIdentityBackup, encryptIdentityBackup, resolveIdentityUsername } from '@/lib/crypto';
@@ -26,7 +25,7 @@ type BackupMode = 'export' | 'import' | null;
 export default function SettingsScreen() {
   const colors = useColors();
   const { themeId, themeMode, setThemeId, setThemeMode } = useThemeSettings();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeInsets();
   const {
     identity,
     contacts,

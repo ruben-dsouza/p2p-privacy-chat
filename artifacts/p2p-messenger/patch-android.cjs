@@ -221,7 +221,7 @@ if (mainActPath) {
     "                try {",
     "                    Window window = getWindow();",
     "                    window.setStatusBarColor(Color.parseColor(statusBarHex));",
-    "                    window.setNavigationBarColor(Color.parseColor(navBarHex));",
+    "                    window.setNavigationBarColor(Color.parseColor(navBarHex)); if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { window.setNavigationBarContrastEnforced(false); window.setStatusBarContrastEnforced(false); }",
     "                    View decorView = window.getDecorView();",
     "                    WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, decorView);",
     "                    controller.setAppearanceLightStatusBars(lightMode);",
