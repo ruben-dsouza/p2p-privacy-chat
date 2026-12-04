@@ -262,6 +262,85 @@ export function Feather({ name, size = 20, color = '#10B981', style }: IconProps
           <Line x1="18.36" y1="5.64" x2="19.78" y2="4.22" {...strokeProps} />
         </Svg>
       );
+    case 'send':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Line x1="22" y1="2" x2="11" y2="13" {...strokeProps} />
+          <Polygon points="22 2 15 22 11 13 2 9 22 2" {...strokeProps} />
+        </Svg>
+      );
+    case 'settings':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Circle cx="12" cy="12" r="3" {...strokeProps} />
+          <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" {...strokeProps} />
+        </Svg>
+      );
+    case 'chevron-left':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Polyline points="15 18 9 12 15 6" {...strokeProps} />
+        </Svg>
+      );
+    case 'paperclip':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" {...strokeProps} />
+        </Svg>
+      );
+    case 'edit-2':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" {...strokeProps} />
+        </Svg>
+      );
+    case 'at-sign':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Circle cx="12" cy="12" r="4" {...strokeProps} />
+          <Path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" {...strokeProps} />
+        </Svg>
+      );
+    case 'radio':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Circle cx="12" cy="12" r="2" {...strokeProps} />
+          <Path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" {...strokeProps} />
+        </Svg>
+      );
+    case 'eye':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" {...strokeProps} />
+          <Circle cx="12" cy="12" r="3" {...strokeProps} />
+        </Svg>
+      );
+    case 'user-x':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" {...strokeProps} />
+          <Circle cx="8.5" cy="7" r="4" {...strokeProps} />
+          <Line x1="18" y1="8" x2="23" y2="13" {...strokeProps} />
+          <Line x1="23" y1="8" x2="18" y2="13" {...strokeProps} />
+        </Svg>
+      );
+    case 'file-text':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" {...strokeProps} />
+          <Polyline points="14 2 14 8 20 8" {...strokeProps} />
+          <Line x1="16" y1="13" x2="8" y2="13" {...strokeProps} />
+          <Line x1="16" y1="17" x2="8" y2="17" {...strokeProps} />
+        </Svg>
+      );
+    case 'x-circle':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Circle cx="12" cy="12" r="10" {...strokeProps} />
+          <Line x1="15" y1="9" x2="9" y2="15" {...strokeProps} />
+          <Line x1="9" y1="9" x2="15" y2="15" {...strokeProps} />
+        </Svg>
+      );
     case 'moon':
       return (
         <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
@@ -367,6 +446,15 @@ export function MaterialCommunityIcons({ name, size = 20, color = '#10B981', sty
           <Circle cx="12" cy="12" r="10" {...strokeProps} />
           <Line x1="12" y1="16" x2="12" y2="12" {...strokeProps} />
           <Line x1="12" y1="8" x2="12.01" y2="8" {...strokeProps} />
+        </Svg>
+      );
+    case 'account-search-outline':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Circle cx="10" cy="7" r="4" {...strokeProps} />
+          <Path d="M2 21v-2a4 4 0 0 1 4-4h5" {...strokeProps} />
+          <Circle cx="17" cy="17" r="3" {...strokeProps} />
+          <Line x1="21" y1="21" x2="19.2" y2="19.2" {...strokeProps} />
         </Svg>
       );
     case 'clock-outline':

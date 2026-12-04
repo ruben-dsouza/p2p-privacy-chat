@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  Animated,
   FlatList,
   Pressable,
   StyleSheet,
@@ -50,84 +51,75 @@ function formatChatTime(timestamp: number): string {
   return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
-export default function ChatsScreen() {
-  const colors = useColors();
-  const insets = useSafeAreaInsets();
-  const { contacts, messages, connectionStatus, identity } = useMessenger();
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<FilterKind>('all');
+function AnimatedChatRow({
+  item,
+  index,
+  latest,
+  unreadCount,
+  queuedCount,
+  isConnected,
+  colors,
+  onPress,
+}: {
+  item: Contact;
+  index: number;
+  latest?: ChatMessage;
+  unreadCount: number;
+  queuedCount: number;
+  isConnected: boolean;
+  colors: ReturnType<typeof useColors>;
+  onPress: () => void;
+}) {
+  const mountAnim = useRef(new Animated.Value(0)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
 
-  const statsByContact = useMemo(() => {
-    const latest = new Map<string, ChatMessage>();
-    const unread = new Map<string, number>();
-    const queued = new Map<string, number>();
+  useEffect(() => {
+    Animated.timing(mountAnim, {
+      toValue: 1,
+      duration: 240,
+      delay: Math.min(index * 45, 220),
+      useNativeDriver: true,
+    }).start();
+  }, [index, mountAnim]);
 
-    for (const message of messages) {
-      latest.set(message.contactId, message);
-      if (message.direction === 'incoming' && !message.readAt) {
-        unread.set(message.contactId, (unread.get(message.contactId) ?? 0) + 1);
-      }
-      if (message.direction === 'outgoing' && message.status === 'queued') {
-        queued.set(message.contactId, (queued.get(message.contactId) ?? 0) + 1);
-      }
-    }
-    return { latest, unread, queued };
-  }, [messages]);
+  const translateY = mountAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    return [...contacts]
-      .filter((contact) => {
-        const handle = resolveIdentityUsername(contact).toLocaleLowerCase();
-        if (
-          !contact.displayName.toLocaleLowerCase().includes(query) &&
-          !handle.includes(query)
-        ) {
-          return false;
-        }
-        if (filter === 'online') {
-          return connectionStatus[contact.id] === 'connected';
-        }
-        if (filter === 'unread') {
-          return (statsByContact.unread.get(contact.id) ?? 0) > 0;
-        }
-        if (filter === 'queued') {
-          return (statsByContact.queued.get(contact.id) ?? 0) > 0;
-        }
-        return true;
-      })
-      .sort((left, right) => {
-        const leftTime =
-          statsByContact.latest.get(left.id)?.createdAt ?? left.addedAt;
-        const rightTime =
-          statsByContact.latest.get(right.id)?.createdAt ?? right.addedAt;
-        return rightTime - leftTime;
-      });
-  }, [contacts, connectionStatus, filter, search, statsByContact]);
-
-  const safeTop = Math.max(insets.top, 16);
-  const myUsername = identity ? resolveIdentityUsername(identity) : 'node';
-
-  const openContact = (contact: Contact) => {
-    router.push({ pathname: '/chat/[id]', params: { id: contact.id } });
+  const handlePressIn = () => {
+    Animated.spring(pressScale, {
+      toValue: 0.98,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 0,
+    }).start();
   };
 
-  const renderContact = ({ item }: { item: Contact }) => {
-    const latest = statsByContact.latest.get(item.id);
-    const unreadCount = statsByContact.unread.get(item.id) ?? 0;
-    const queuedCount = statsByContact.queued.get(item.id) ?? 0;
-    const status = connectionStatus[item.id] ?? 'searching';
-    const isConnected = status === 'connected';
+  const handlePressOut = () => {
+    Animated.spring(pressScale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 30,
+      bounciness: 6,
+    }).start();
+  };
 
-    return (
+  return (
+    <Animated.View
+      style={{
+        opacity: mountAnim,
+        transform: [{ translateY }, { scale: pressScale }],
+      }}
+    >
       <Pressable
-        onPress={() => openContact(item)}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
         style={({ pressed }) => [
-          styles.contactCard,
+          styles.contactRow,
           {
-            backgroundColor: colors.card,
-            borderColor: colors.border,
-            opacity: pressed ? 0.78 : 1,
+            backgroundColor: pressed ? colors.secondary : 'transparent',
           },
         ]}
         testID={`chat-${item.id}`}
@@ -142,7 +134,7 @@ export default function ChatsScreen() {
                 styles.presenceDot,
                 {
                   backgroundColor: colors.primary,
-                  borderColor: colors.card,
+                  borderColor: colors.background,
                 },
               ]}
             />
@@ -235,7 +227,7 @@ export default function ChatsScreen() {
               <View
                 style={[
                   styles.queuedPill,
-                  { borderColor: colors.border, backgroundColor: colors.secondary },
+                  { backgroundColor: colors.secondary },
                 ]}
               >
                 <Text style={[styles.queuedPillText, { color: colors.mutedForeground }]}>
@@ -246,7 +238,70 @@ export default function ChatsScreen() {
           </View>
         </View>
       </Pressable>
-    );
+    </Animated.View>
+  );
+}
+
+export default function ChatsScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { contacts, messages, connectionStatus, identity } = useMessenger();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<FilterKind>('all');
+
+  const statsByContact = useMemo(() => {
+    const latest = new Map<string, ChatMessage>();
+    const unread = new Map<string, number>();
+    const queued = new Map<string, number>();
+
+    for (const message of messages) {
+      latest.set(message.contactId, message);
+      if (message.direction === 'incoming' && !message.readAt) {
+        unread.set(message.contactId, (unread.get(message.contactId) ?? 0) + 1);
+      }
+      if (message.direction === 'outgoing' && message.status === 'queued') {
+        queued.set(message.contactId, (queued.get(message.contactId) ?? 0) + 1);
+      }
+    }
+    return { latest, unread, queued };
+  }, [messages]);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return [...contacts]
+      .filter((contact) => {
+        const handle = resolveIdentityUsername(contact).toLocaleLowerCase();
+        if (
+          !contact.displayName.toLocaleLowerCase().includes(query) &&
+          !handle.includes(query)
+        ) {
+          return false;
+        }
+        if (filter === 'online') {
+          return connectionStatus[contact.id] === 'connected';
+        }
+        if (filter === 'unread') {
+          return (statsByContact.unread.get(contact.id) ?? 0) > 0;
+        }
+        if (filter === 'queued') {
+          return (statsByContact.queued.get(contact.id) ?? 0) > 0;
+        }
+        return true;
+      })
+      .sort((left, right) => {
+        const leftTime =
+          statsByContact.latest.get(left.id)?.createdAt ?? left.addedAt;
+        const rightTime =
+          statsByContact.latest.get(right.id)?.createdAt ?? right.addedAt;
+        return rightTime - leftTime;
+      });
+  }, [contacts, connectionStatus, filter, search, statsByContact]);
+
+  const safeTop = Math.max(insets.top, 16);
+  const myUsername = identity ? resolveIdentityUsername(identity) : 'node';
+
+  const openContact = (contact: Contact) => {
+    router.push({ pathname: '/chat/[id]', params: { id: contact.id } });
   };
 
   return (
@@ -370,7 +425,18 @@ export default function ChatsScreen() {
 
       <FlatList
         data={filtered}
-        renderItem={renderContact}
+        renderItem={({ item, index }) => (
+          <AnimatedChatRow
+            item={item}
+            index={index}
+            latest={statsByContact.latest.get(item.id)}
+            unreadCount={statsByContact.unread.get(item.id) ?? 0}
+            queuedCount={statsByContact.queued.get(item.id) ?? 0}
+            isConnected={connectionStatus[item.id] === 'connected'}
+            colors={colors}
+            onPress={() => openContact(item)}
+          />
+        )}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.list,
@@ -477,7 +543,7 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingHorizontal: 16,
     paddingTop: 11,
-    paddingBottom: 8,
+    paddingBottom: 6,
   },
   filterPill: {
     paddingHorizontal: 11,
@@ -490,28 +556,27 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   list: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingTop: 4,
-    gap: 8,
+    gap: 2,
   },
   emptyList: { flexGrow: 1 },
-  contactCard: {
+  contactRow: {
     borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 14, fontWeight: '700' },
+  avatarText: { fontSize: 14.5, fontWeight: '700' },
   presenceDot: {
     width: 11,
     height: 11,
@@ -554,13 +619,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   queuedPill: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 99,
-    borderWidth: 1,
   },
   queuedPillText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '600',
   },
   empty: {

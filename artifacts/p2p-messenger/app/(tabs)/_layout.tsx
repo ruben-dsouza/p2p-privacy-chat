@@ -1,17 +1,41 @@
-import React, { useMemo } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@/components/AppIcons';
 import { Tabs } from 'expo-router';
-type FloatingTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
+
+type FloatingTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { messages } = useMessenger();
   const isLight = colors.themeMode === 'light';
+  const [capsuleWidth, setCapsuleWidth] = useState(0);
+
+  const slideAnim = useRef(new Animated.Value(state.index)).current;
+  const scaleAnims = useRef(state.routes.map((_, i) => new Animated.Value(i === state.index ? 1 : 0.96))).current;
+
+  useEffect(() => {
+    Animated.spring(slideAnim, {
+      toValue: state.index,
+      useNativeDriver: true,
+      damping: 22,
+      stiffness: 260,
+      mass: 0.85,
+    }).start();
+
+    state.routes.forEach((_, idx) => {
+      Animated.spring(scaleAnims[idx], {
+        toValue: idx === state.index ? 1 : 0.95,
+        useNativeDriver: true,
+        damping: 18,
+        stiffness: 240,
+      }).start();
+    });
+  }, [state.index, slideAnim, scaleAnims, state.routes]);
 
   const unreadCount = useMemo(
     () => messages.filter((m) => m.direction === 'incoming' && !m.readAt).length,
@@ -19,6 +43,20 @@ function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarPro
   );
 
   const bottomOffset = Math.max(insets.bottom, 12);
+  const tabCount = state.routes.length;
+  const innerPadding = 5;
+  const itemGap = 4;
+  const usableWidth = Math.max(0, capsuleWidth - innerPadding * 2 - itemGap * (tabCount - 1));
+  const pillWidth = tabCount > 0 ? usableWidth / tabCount : 0;
+
+  const translateX = slideAnim.interpolate({
+    inputRange: state.routes.map((_, i) => i),
+    outputRange: state.routes.map((_, i) => i * (pillWidth + itemGap)),
+  });
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    setCapsuleWidth(e.nativeEvent.layout.width);
+  };
 
   const iconForRoute = (name: string) => {
     if (name === 'index') return 'message-circle';
@@ -39,19 +77,20 @@ function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarPro
       style={[styles.dockOverlay, { paddingBottom: bottomOffset }]}
     >
       <View
+        onLayout={handleLayout}
         style={[
           styles.dockCapsule,
           {
             backgroundColor: isLight
-              ? 'rgba(255, 255, 255, 0.90)'
-              : 'rgba(28, 32, 37, 0.90)',
+              ? 'rgba(255, 255, 255, 0.92)'
+              : 'rgba(28, 32, 37, 0.92)',
             borderColor: isLight
-              ? 'rgba(255, 255, 255, 0.95)'
+              ? 'rgba(229, 227, 221, 0.95)'
               : 'rgba(255, 255, 255, 0.10)',
             ...(Platform.OS === 'web'
               ? ({
-                  backdropFilter: 'blur(22px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(22px) saturate(180%)',
+                  backdropFilter: 'blur(24px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
                   boxShadow: isLight
                     ? '0 10px 28px rgba(32, 34, 38, 0.12), 0 2px 6px rgba(32, 34, 38, 0.06)'
                     : '0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28)',
@@ -59,13 +98,27 @@ function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarPro
               : {
                   shadowColor: '#000000',
                   shadowOffset: { width: 0, height: 8 },
-                  shadowOpacity: isLight ? 0.12 : 0.4,
+                  shadowOpacity: isLight ? 0.12 : 0.42,
                   shadowRadius: 18,
                   elevation: 12,
                 }),
           },
         ]}
       >
+        {pillWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.activeIndicator,
+              {
+                width: pillWidth,
+                backgroundColor: colors.accent,
+                transform: [{ translateX }],
+              },
+            ]}
+          />
+        ) : null}
+
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const isFocused = state.index === index;
@@ -101,47 +154,49 @@ function FloatingIosTabBar({ state, descriptors, navigation }: FloatingTabBarPro
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={[
-                styles.tabItem,
-                isFocused && {
-                  backgroundColor: colors.accent,
-                },
-              ]}
+              style={styles.tabItem}
             >
-              <View style={styles.iconWrap}>
-                <Feather
-                  name={iconName}
-                  size={19}
-                  color={isFocused ? activeColor : colors.mutedForeground}
-                />
-                {showBadge ? (
-                  <View
-                    style={[
-                      styles.badgePill,
-                      {
-                        backgroundColor: colors.primary,
-                        borderColor: isLight ? '#ffffff' : '#1c2025',
-                      },
-                    ]}
-                  >
-                    <Text style={styles.badgeText}>
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text
-                numberOfLines={1}
+              <Animated.View
                 style={[
-                  styles.tabLabel,
-                  {
-                    color: isFocused ? activeColor : colors.mutedForeground,
-                    fontWeight: isFocused ? '700' : '500',
-                  },
+                  styles.tabInner,
+                  { transform: [{ scale: scaleAnims[index] }] },
                 ]}
               >
-                {label}
-              </Text>
+                <View style={styles.iconWrap}>
+                  <Feather
+                    name={iconName}
+                    size={19}
+                    color={isFocused ? activeColor : colors.mutedForeground}
+                  />
+                  {showBadge ? (
+                    <View
+                      style={[
+                        styles.badgePill,
+                        {
+                          backgroundColor: colors.primary,
+                          borderColor: isLight ? '#ffffff' : '#1c2025',
+                        },
+                      ]}
+                    >
+                      <Text style={styles.badgeText}>
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.tabLabel,
+                    {
+                      color: isFocused ? activeColor : colors.mutedForeground,
+                      fontWeight: isFocused ? '700' : '500',
+                    },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Animated.View>
             </Pressable>
           );
         })}
@@ -171,10 +226,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     paddingTop: 8,
   },
   dockCapsule: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -183,12 +239,23 @@ const styles = StyleSheet.create({
     padding: 5,
     gap: 4,
   },
+  activeIndicator: {
+    position: 'absolute',
+    left: 5,
+    top: 5,
+    bottom: 5,
+    borderRadius: 99,
+  },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 7,
     borderRadius: 99,
+  },
+  tabInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 2,
   },
   iconWrap: {
