@@ -20,7 +20,7 @@ import type { Contact, DirectoryProfile } from '@/lib/types';
 
 function avatarText(name: string) {
   return name
-    .split(/\s+/)
+    .split(/s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
@@ -53,6 +53,7 @@ export default function ContactsScreen() {
     }, 250);
     return () => clearTimeout(timer);
   }, [search, refreshDirectory]);
+
   const query = search.trim().replace(/^@+/, '').toLowerCase();
 
   const filteredContacts = useMemo(() => {
@@ -155,62 +156,65 @@ export default function ContactsScreen() {
           styles.header,
           {
             paddingTop: Math.max(insets.top, 16) + 8,
+            backgroundColor: colors.panel,
             borderBottomColor: colors.border,
           },
         ]}
       >
-        <View>
-          <Text style={[styles.eyebrow, { color: colors.primary }]}>
-            PEOPLE & CONTACTS
-          </Text>
-          <Text style={[styles.title, { color: colors.foreground }]}>
-            Contacts
-          </Text>
+        <View style={styles.headerTopRow}>
+          <View>
+            <Text style={[styles.title, { color: colors.foreground }]}>
+              Contacts
+            </Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+              Search by @username on decentralized relays
+            </Text>
+          </View>
+          <Pressable
+            accessibilityLabel="Refresh directory"
+            onPress={() => refreshDirectory(search)}
+            style={[
+              styles.refreshBtn,
+              { backgroundColor: colors.accent },
+            ]}
+          >
+            <Feather name="radio" size={14} color={colors.accentForeground} />
+            <Text style={[styles.refreshBtnText, { color: colors.accentForeground }]}>
+              Sync
+            </Text>
+          </Pressable>
         </View>
-        <Pressable
-          accessibilityLabel="Refresh directory"
-          onPress={() => refreshDirectory()}
+
+        <View
           style={[
-            styles.refreshBtn,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            styles.search,
+            { backgroundColor: colors.input, borderColor: colors.border },
           ]}
         >
-          <Feather name="radio" size={16} color={colors.primary} />
-          <Text style={[styles.refreshBtnText, { color: colors.foreground }]}>
-            Discover
-          </Text>
-        </Pressable>
+          <Feather name="search" size={15} color={colors.mutedForeground} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search by @username or name…"
+            placeholderTextColor={colors.mutedForeground}
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={[styles.searchInput, { color: colors.foreground }]}
+          />
+          {search.length > 0 ? (
+            <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search">
+              <Feather name="x-circle" size={15} color={colors.mutedForeground} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <ConnectionBanner />
 
-      <View
-        style={[
-          styles.search,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <Feather name="search" size={16} color={colors.mutedForeground} />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search by @username or name…"
-          placeholderTextColor={colors.mutedForeground}
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={[styles.searchInput, { color: colors.foreground }]}
-        />
-        {search.length > 0 ? (
-          <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search">
-            <Feather name="x-circle" size={16} color={colors.mutedForeground} />
-          </Pressable>
-        ) : null}
-      </View>
-
       <ScrollView
         contentContainerStyle={[
           styles.scrollBody,
-          { paddingBottom: Math.max(insets.bottom, 34) + 92 },
+          { paddingBottom: Math.max(insets.bottom, 24) + 96 },
         ]}
         keyboardShouldPersistTaps="handled"
       >
@@ -223,11 +227,11 @@ export default function ContactsScreen() {
             ]}
           >
             <View style={[styles.handleIconBox, { backgroundColor: colors.accent }]}>
-              <Feather name="at-sign" size={18} color={colors.primary} />
+              <Feather name="at-sign" size={17} color={colors.accentForeground} />
             </View>
             <View style={styles.handleCopy}>
               <Text style={[styles.handleLabel, { color: colors.mutedForeground }]}>
-                YOUR USERNAME · TAP TO COPY
+                Your handle
               </Text>
               <Text style={[styles.handleValue, { color: colors.foreground }]}>
                 @{myUsername}
@@ -236,7 +240,7 @@ export default function ContactsScreen() {
             <View
               style={[
                 styles.copyPill,
-                { backgroundColor: colors.secondary, borderColor: colors.border },
+                { backgroundColor: colors.secondary },
               ]}
             >
               <Feather
@@ -244,8 +248,8 @@ export default function ContactsScreen() {
                 size={13}
                 color={colors.primary}
               />
-              <Text style={[styles.copyPillText, { color: colors.primary }]}>
-                {copiedHandle ? 'Copied' : 'Share'}
+              <Text style={[styles.copyPillText, { color: colors.foreground }]}>
+                {copiedHandle ? 'Copied' : 'Copy'}
               </Text>
             </View>
           </Pressable>
@@ -253,15 +257,15 @@ export default function ContactsScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
-            {query ? 'MATCHING PEOPLE ON P2P MESSENGER' : 'PEOPLE ONLINE NOW'}
+            {query ? 'Directory results' : 'People online now'}
           </Text>
           <View
             style={[
               styles.countBadge,
-              { backgroundColor: colors.secondary, borderColor: colors.border },
+              { backgroundColor: colors.accent },
             ]}
           >
-            <Text style={[styles.countBadgeText, { color: colors.primary }]}>
+            <Text style={[styles.countBadgeText, { color: colors.accentForeground }]}>
               {discoverablePeople.length}
             </Text>
           </View>
@@ -353,20 +357,20 @@ export default function ContactsScreen() {
           >
             <MaterialCommunityIcons
               name="account-search-outline"
-              size={22}
+              size={20}
               color={colors.primary}
             />
             <Text style={[styles.directoryHintText, { color: colors.mutedForeground }]}>
               {query
-                ? `No new users matching "@${query}" are online right now. Ask your friend to open P2P Messenger so their @username appears here.`
-                : 'When friends open P2P Messenger on their phone, their @username automatically appears here for 1-tap messaging.'}
+                ? `No new users matching "@${query}" found yet. Ask your friend to open P2P Messenger so their @username publishes.`
+                : 'Type a friend’s @username above to discover their signed identity and start an encrypted chat.'}
             </Text>
           </View>
         )}
 
         <View style={[styles.sectionHeader, { marginTop: 18 }]}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
-            MY CONTACTS ({filteredContacts.length})
+            Saved contacts ({filteredContacts.length})
           </Text>
         </View>
 
@@ -383,7 +387,7 @@ export default function ContactsScreen() {
                     styles.contactCard,
                     {
                       backgroundColor: colors.card,
-                      borderColor: isConnected ? colors.primary : colors.border,
+                      borderColor: colors.border,
                     },
                   ]}
                 >
@@ -404,19 +408,17 @@ export default function ContactsScreen() {
                       >
                         {avatarText(item.displayName)}
                       </Text>
-                      <View
-                        style={[
-                          styles.presenceDot,
-                          {
-                            backgroundColor: isConnected
-                              ? colors.primary
-                              : status === 'searching'
-                                ? '#F59E0B'
-                                : colors.mutedForeground,
-                            borderColor: colors.card,
-                          },
-                        ]}
-                      />
+                      {isConnected ? (
+                        <View
+                          style={[
+                            styles.presenceDot,
+                            {
+                              backgroundColor: colors.primary,
+                              borderColor: colors.card,
+                            },
+                          ]}
+                        />
+                      ) : null}
                     </View>
                     <View style={styles.copy}>
                       <View style={styles.nameRow}>
@@ -441,12 +443,12 @@ export default function ContactsScreen() {
                               styles.statusBadgeText,
                               {
                                 color: isConnected
-                                  ? colors.primary
+                                  ? colors.accentForeground
                                   : colors.mutedForeground,
                               },
                             ]}
                           >
-                            {isConnected ? 'ONLINE' : 'SYNCING'}
+                            {isConnected ? 'Online' : 'Syncing'}
                           </Text>
                         </View>
                       </View>
@@ -491,7 +493,7 @@ export default function ContactsScreen() {
                   >
                     <Feather
                       name="user-minus"
-                      size={16}
+                      size={15}
                       color={colors.mutedForeground}
                     />
                   </Pressable>
@@ -518,44 +520,38 @@ export default function ContactsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: {
-    paddingHorizontal: 18,
-    paddingBottom: 13,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
+    gap: 12,
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  eyebrow: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 1,
-  },
-  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6 },
+  title: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
+  subtitle: { fontSize: 11.5, marginTop: 1 },
   refreshBtn: {
-    height: 38,
+    height: 34,
     paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 99,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  refreshBtnText: { fontSize: 12, fontWeight: '800' },
+  refreshBtnText: { fontSize: 12, fontWeight: '700' },
   search: {
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 6,
-    height: 44,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 13,
+    gap: 8,
+    paddingHorizontal: 12,
   },
   searchInput: { flex: 1, paddingVertical: 0, fontSize: 13.5 },
-  scrollBody: { paddingHorizontal: 16, paddingTop: 6 },
+  scrollBody: { paddingHorizontal: 14, paddingTop: 12 },
   myHandleCard: {
     borderRadius: 16,
     borderWidth: 1,
@@ -569,23 +565,22 @@ const styles = StyleSheet.create({
   handleIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
   handleCopy: { flex: 1 },
-  handleLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 0.9 },
-  handleValue: { fontSize: 15, fontWeight: '800', marginTop: 1 },
+  handleLabel: { fontSize: 11, fontWeight: '500' },
+  handleValue: { fontSize: 14.5, fontWeight: '700', marginTop: 1 },
   copyPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 99,
   },
-  copyPillText: { fontSize: 11.5, fontWeight: '800' },
+  copyPillText: { fontSize: 12, fontWeight: '600' },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -593,15 +588,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 2,
   },
-  sectionTitle: { fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  sectionTitle: { fontSize: 12, fontWeight: '600' },
   countBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 99,
   },
-  countBadgeText: { fontSize: 10, fontWeight: '800' },
-  sectionList: { gap: 9 },
+  countBadgeText: { fontSize: 11, fontWeight: '700' },
+  sectionList: { gap: 8 },
   directoryHintCard: {
     borderRadius: 16,
     borderWidth: 1,
@@ -610,12 +604,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 11,
   },
-  directoryHintText: { flex: 1, fontSize: 12, lineHeight: 17 },
+  directoryHintText: { flex: 1, fontSize: 12.5, lineHeight: 18 },
   contactCard: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     paddingHorizontal: 13,
-    paddingVertical: 12,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -624,63 +618,62 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
   avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 15, fontWeight: '800' },
+  avatarText: { fontSize: 13.5, fontWeight: '700' },
   presenceDot: {
-    width: 12,
-    height: 12,
+    width: 11,
+    height: 11,
     borderWidth: 2,
     borderRadius: 6,
     position: 'absolute',
-    right: -2,
-    bottom: -2,
+    right: 0,
+    bottom: 0,
   },
-  copy: { flex: 1, gap: 3 },
+  copy: { flex: 1, gap: 2 },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
   },
-  name: { fontSize: 15, fontWeight: '800', flexShrink: 1 },
-  usernameSub: { fontSize: 12.5, fontWeight: '700' },
+  name: { fontSize: 14.5, fontWeight: '600', flexShrink: 1 },
+  usernameSub: { fontSize: 12.5, fontWeight: '600' },
   statusBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 99,
   },
   statusBadgeText: {
-    fontSize: 8.5,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 10.5,
+    fontWeight: '600',
   },
-  status: { fontSize: 11.5 },
+  status: { fontSize: 12 },
   messagePillBtn: {
-    height: 36,
+    height: 34,
     paddingHorizontal: 13,
-    borderRadius: 12,
+    borderRadius: 99,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  messagePillText: { fontSize: 12.5, fontWeight: '800' },
+  messagePillText: { fontSize: 12.5, fontWeight: '700' },
   actionIconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   removeButton: {
-    width: 36,
-    height: 36,
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -689,10 +682,10 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     paddingHorizontal: 18,
   },
-  emptyTitle: { fontSize: 15, fontWeight: '800' },
+  emptyTitle: { fontSize: 15, fontWeight: '700' },
   emptyText: {
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 12.5,
     lineHeight: 18,
     marginTop: 6,
   },

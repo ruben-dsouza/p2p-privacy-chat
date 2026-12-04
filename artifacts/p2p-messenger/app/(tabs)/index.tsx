@@ -13,21 +13,24 @@ import {
 import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
+import { resolveIdentityUsername } from '@/lib/crypto';
 import type { ChatMessage, Contact } from '@/lib/types';
 
 type FilterKind = 'all' | 'online' | 'unread' | 'queued';
 
 function initials(name: string): string {
   return name
-    .split(/\s+/)
+    .split(/s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
 }
 
 function previewText(content: { kind: string; text?: string }): string {
-  if (content.kind === 'image') return '📷 Encrypted photo';
-  if (content.kind === 'audio') return '🎙️ Encrypted voice note';
+  if (content.kind === 'image') return 'Photo attachment';
+  if (content.kind === 'video') return 'Video attachment';
+  if (content.kind === 'audio') return 'Voice note';
+  if (content.kind === 'file') return 'Document attachment';
   return content.text ?? 'Encrypted message';
 }
 
@@ -75,7 +78,11 @@ export default function ChatsScreen() {
     const query = search.trim().toLocaleLowerCase();
     return [...contacts]
       .filter((contact) => {
-        if (!contact.displayName.toLocaleLowerCase().includes(query)) {
+        const handle = resolveIdentityUsername(contact).toLocaleLowerCase();
+        if (
+          !contact.displayName.toLocaleLowerCase().includes(query) &&
+          !handle.includes(query)
+        ) {
           return false;
         }
         if (filter === 'online') {
@@ -99,6 +106,7 @@ export default function ChatsScreen() {
   }, [contacts, connectionStatus, filter, search, statsByContact]);
 
   const safeTop = Math.max(insets.top, 16);
+  const myUsername = identity ? resolveIdentityUsername(identity) : 'node';
 
   const openContact = (contact: Contact) => {
     router.push({ pathname: '/chat/[id]', params: { id: contact.id } });
@@ -117,10 +125,8 @@ export default function ChatsScreen() {
         style={({ pressed }) => [
           styles.contactCard,
           {
-            backgroundColor: unreadCount > 0 ? colors.secondary : colors.card,
-            borderColor: isConnected
-              ? 'rgba(16, 185, 129, 0.25)'
-              : colors.border,
+            backgroundColor: colors.card,
+            borderColor: colors.border,
             opacity: pressed ? 0.78 : 1,
           },
         ]}
@@ -130,54 +136,27 @@ export default function ChatsScreen() {
           <Text style={[styles.avatarText, { color: colors.accentForeground }]}>
             {initials(item.displayName)}
           </Text>
-          <View
-            style={[
-              styles.presenceDot,
-              {
-                backgroundColor: isConnected
-                  ? colors.primary
-                  : status === 'searching'
-                    ? '#F59E0B'
-                    : colors.mutedForeground,
-                borderColor: colors.card,
-              },
-            ]}
-          />
+          {isConnected ? (
+            <View
+              style={[
+                styles.presenceDot,
+                {
+                  backgroundColor: colors.primary,
+                  borderColor: colors.card,
+                },
+              ]}
+            />
+          ) : null}
         </View>
 
         <View style={styles.contactCopy}>
           <View style={styles.nameLine}>
-            <View style={styles.nameRow}>
-              <Text
-                numberOfLines={1}
-                style={[styles.contactName, { color: colors.foreground }]}
-              >
-                {item.displayName}
-              </Text>
-              <View
-                style={[
-                  styles.peerBadge,
-                  {
-                    backgroundColor: isConnected
-                      ? 'rgba(16, 185, 129, 0.14)'
-                      : 'rgba(133, 158, 155, 0.12)',
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.peerBadgeText,
-                    {
-                      color: isConnected
-                        ? colors.primary
-                        : colors.mutedForeground,
-                    },
-                  ]}
-                >
-                  {isConnected ? 'ONLINE' : 'STANDBY'}
-                </Text>
-              </View>
-            </View>
+            <Text
+              numberOfLines={1}
+              style={[styles.contactName, { color: colors.foreground }]}
+            >
+              {item.displayName}
+            </Text>
             {latest ? (
               <Text
                 style={[
@@ -185,7 +164,7 @@ export default function ChatsScreen() {
                   {
                     color:
                       unreadCount > 0 ? colors.primary : colors.mutedForeground,
-                    fontWeight: unreadCount > 0 ? '800' : '600',
+                    fontWeight: unreadCount > 0 ? '700' : '500',
                   },
                 ]}
               >
@@ -202,7 +181,7 @@ export default function ChatsScreen() {
                   {
                     color:
                       latest.status === 'queued'
-                        ? '#F59E0B'
+                        ? colors.mutedForeground
                         : colors.primary,
                   },
                 ]}
@@ -213,7 +192,7 @@ export default function ChatsScreen() {
               <MaterialCommunityIcons
                 name="lock-outline"
                 size={12}
-                color={colors.primary}
+                color={colors.mutedForeground}
               />
             )}
             <Text
@@ -225,15 +204,15 @@ export default function ChatsScreen() {
                     unreadCount > 0
                       ? colors.foreground
                       : colors.mutedForeground,
-                  fontWeight: unreadCount > 0 ? '700' : '400',
+                  fontWeight: unreadCount > 0 ? '600' : '400',
                 },
               ]}
             >
               {latest
                 ? previewText(latest.content)
                 : isConnected
-                  ? 'Direct P2P tunnel connected · Say hello'
-                  : 'Waiting for peer connection · Tap to message'}
+                  ? 'Direct tunnel connected · Say hello'
+                  : 'Waiting for peer · Tap to message'}
             </Text>
 
             {unreadCount > 0 ? (
@@ -256,10 +235,12 @@ export default function ChatsScreen() {
               <View
                 style={[
                   styles.queuedPill,
-                  { borderColor: 'rgba(245, 158, 11, 0.35)' },
+                  { borderColor: colors.border, backgroundColor: colors.secondary },
                 ]}
               >
-                <Text style={styles.queuedPillText}>{queuedCount} queued</Text>
+                <Text style={[styles.queuedPillText, { color: colors.mutedForeground }]}>
+                  {queuedCount} queued
+                </Text>
               </View>
             ) : null}
           </View>
@@ -273,71 +254,71 @@ export default function ChatsScreen() {
       <View
         style={[
           styles.topBar,
-          { paddingTop: safeTop + 8, borderBottomColor: colors.border },
+          {
+            paddingTop: safeTop + 8,
+            backgroundColor: colors.panel,
+            borderBottomColor: colors.border,
+          },
         ]}
       >
-        <View style={styles.brandHeader}>
-          <View style={[styles.brandBadge, { backgroundColor: colors.accent }]}>
-            <MaterialCommunityIcons
-              name="shield-check"
-              size={18}
-              color={colors.primary}
-            />
+        <View style={styles.brandRow}>
+          <View style={styles.brandHeader}>
+            <View style={[styles.brandBadge, { backgroundColor: colors.primary }]}>
+              <Feather name="send" size={16} color={colors.primaryForeground} />
+            </View>
+            <View>
+              <Text style={[styles.title, { color: colors.foreground }]}>
+                P2P Messenger
+              </Text>
+              <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+                @{myUsername} · End-to-end encrypted
+              </Text>
+            </View>
           </View>
-          <View>
-            <Text style={[styles.eyebrow, { color: colors.primary }]}>
-              END-TO-END ENCRYPTED · P2P
-            </Text>
-            <Text style={[styles.title, { color: colors.foreground }]}>
-              Messages
-            </Text>
-          </View>
-        </View>
-        <View style={styles.headerActions}>
           <Pressable
-            accessibilityLabel="Add or scan contact"
+            accessibilityLabel="Find people by @username"
             onPress={() => router.push('/(tabs)/contacts')}
             style={[
               styles.headerButton,
-              { backgroundColor: colors.primary },
+              { backgroundColor: colors.accent },
             ]}
           >
             <Feather
               name="user-plus"
-              size={18}
-              color={colors.primaryForeground}
+              size={17}
+              color={colors.accentForeground}
             />
           </Pressable>
+        </View>
+
+        <View
+          style={[
+            styles.searchWrap,
+            { backgroundColor: colors.input, borderColor: colors.border },
+          ]}
+        >
+          <Feather name="search" size={15} color={colors.mutedForeground} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search conversations"
+            placeholderTextColor={colors.mutedForeground}
+            style={[styles.searchInput, { color: colors.foreground }]}
+            returnKeyType="search"
+            accessibilityLabel="Search conversations"
+          />
+          {search ? (
+            <Pressable
+              onPress={() => setSearch('')}
+              accessibilityLabel="Clear search"
+            >
+              <Feather name="x" size={15} color={colors.mutedForeground} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
       <ConnectionBanner />
-
-      <View
-        style={[
-          styles.searchWrap,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <Feather name="search" size={16} color={colors.mutedForeground} />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search encrypted chats…"
-          placeholderTextColor={colors.mutedForeground}
-          style={[styles.searchInput, { color: colors.foreground }]}
-          returnKeyType="search"
-          accessibilityLabel="Search conversations"
-        />
-        {search ? (
-          <Pressable
-            onPress={() => setSearch('')}
-            accessibilityLabel="Clear search"
-          >
-            <Feather name="x" size={16} color={colors.mutedForeground} />
-          </Pressable>
-        ) : null}
-      </View>
 
       <View style={styles.filterRow}>
         {(
@@ -393,7 +374,7 @@ export default function ChatsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.list,
-          { paddingBottom: Math.max(insets.bottom, 34) + 96 },
+          { paddingBottom: Math.max(insets.bottom, 24) + 96 },
           filtered.length === 0 && styles.emptyList,
         ]}
         keyboardShouldPersistTaps="handled"
@@ -402,7 +383,7 @@ export default function ChatsScreen() {
             <View style={[styles.emptyIcon, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <MaterialCommunityIcons
                 name="message-lock-outline"
-                size={30}
+                size={28}
                 color={colors.primary}
               />
             </View>
@@ -413,8 +394,8 @@ export default function ChatsScreen() {
             </Text>
             <Text style={[styles.emptyCopy, { color: colors.mutedForeground }]}>
               {search || filter !== 'all'
-                ? 'Try clearing your search or switching the conversation filter above.'
-                : 'Search a friend’s @username in Contacts to start an end-to-end encrypted chat with zero servers.'}
+                ? 'Try clearing your search or switching the filter above.'
+                : 'Search a friend’s @username in Contacts to start a direct encrypted chat with zero servers.'}
             </Text>
             {!search && filter === 'all' ? (
               <Pressable
@@ -435,22 +416,6 @@ export default function ChatsScreen() {
           </View>
         }
       />
-
-      <View
-        style={[
-          styles.footnote,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <MaterialCommunityIcons
-          name="shield-lock-outline"
-          size={14}
-          color={colors.primary}
-        />
-        <Text style={[styles.footnoteText, { color: colors.mutedForeground }]}>
-          {identity?.displayName ?? 'Local Node'} · Zero central storage · Ed25519 + X25519
-        </Text>
-      </View>
     </View>
   );
 }
@@ -458,9 +423,12 @@ export default function ChatsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   topBar: {
-    paddingHorizontal: 18,
-    paddingBottom: 13,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
+    gap: 12,
+  },
+  brandRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -468,54 +436,45 @@ const styles = StyleSheet.create({
   brandHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 10,
   },
   brandBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  eyebrow: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 1,
-  },
   title: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.6,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  subtitle: {
+    fontSize: 11.5,
+    marginTop: 1,
   },
   headerButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
   searchWrap: {
-    height: 44,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 13,
-    marginHorizontal: 16,
-    marginTop: 10,
+    gap: 8,
+    paddingHorizontal: 12,
   },
   searchInput: { flex: 1, fontSize: 13.5, paddingVertical: 0 },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
     paddingHorizontal: 16,
     paddingTop: 11,
     paddingBottom: 8,
@@ -527,100 +486,82 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterPillText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11.5,
+    fontWeight: '600',
   },
   list: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingTop: 4,
-    gap: 9,
+    gap: 8,
   },
   emptyList: { flexGrow: 1 },
   contactCard: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     paddingHorizontal: 13,
-    paddingVertical: 13,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 15, fontWeight: '800' },
+  avatarText: { fontSize: 14, fontWeight: '700' },
   presenceDot: {
-    width: 13,
-    height: 13,
-    borderWidth: 2.5,
-    borderRadius: 7,
+    width: 11,
+    height: 11,
+    borderWidth: 2,
+    borderRadius: 6,
     position: 'absolute',
-    right: -2,
-    bottom: -2,
+    right: 0,
+    bottom: 0,
   },
-  contactCopy: { flex: 1, gap: 6 },
+  contactCopy: { flex: 1, gap: 4 },
   nameLine: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
   },
-  nameRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
   contactName: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '600',
     flexShrink: 1,
   },
-  peerBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  peerBadgeText: {
-    fontSize: 8.5,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  time: { fontSize: 10.5 },
+  time: { fontSize: 11 },
   previewLine: {
     flexDirection: 'row',
     gap: 5,
     alignItems: 'center',
   },
   preview: { flex: 1, fontSize: 12.5 },
-  tick: { fontSize: 12, fontWeight: '900', letterSpacing: -1 },
+  tick: { fontSize: 12, fontWeight: '800', letterSpacing: -1 },
   unreadBadge: {
-    minWidth: 20,
-    height: 20,
+    minWidth: 19,
+    height: 19,
     borderRadius: 10,
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   unreadBadgeText: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   queuedPill: {
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 99,
     borderWidth: 1,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
   },
   queuedPillText: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#F59E0B',
+    fontSize: 10,
+    fontWeight: '600',
   },
   empty: {
     flex: 1,
@@ -630,42 +571,29 @@ const styles = StyleSheet.create({
     paddingVertical: 44,
   },
   emptyIcon: {
-    width: 68,
-    height: 68,
-    borderRadius: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
-  emptyTitle: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  emptyTitle: { fontSize: 17, fontWeight: '700', textAlign: 'center' },
   emptyCopy: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 19,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 6,
   },
   emptyButton: {
     marginTop: 18,
     paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  emptyButtonText: { fontSize: 13, fontWeight: '800' },
-  footnote: {
-    position: 'absolute',
-    bottom: 88,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
     borderRadius: 99,
-    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
-  footnoteText: { fontSize: 10, fontWeight: '700' },
+  emptyButtonText: { fontSize: 13, fontWeight: '700' },
 });

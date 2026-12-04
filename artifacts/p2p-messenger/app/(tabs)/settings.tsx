@@ -18,8 +18,7 @@ import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useThemeSettings } from '@/hooks/useColors';
 import { THEME_OPTIONS } from '@/constants/colors';
 import { useMessenger } from '@/context/MessengerContext';
-import { decryptIdentityBackup, encryptIdentityBackup } from '@/lib/crypto';
-import { resolveIdentityUsername } from '@/lib/crypto';
+import { decryptIdentityBackup, encryptIdentityBackup, resolveIdentityUsername } from '@/lib/crypto';
 import { playNotificationChime } from '@/lib/notifications';
 
 type BackupMode = 'export' | 'import' | null;
@@ -157,23 +156,24 @@ export default function SettingsScreen() {
           styles.header,
           {
             paddingTop: Math.max(insets.top, 16) + 8,
+            backgroundColor: colors.panel,
             borderBottomColor: colors.border,
           },
         ]}
       >
         <View>
-          <Text style={[styles.eyebrow, { color: colors.primary }]}>
-            NODE & PRIVACY CONTROLS
-          </Text>
           <Text style={[styles.title, { color: colors.foreground }]}>
             Settings
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+            Node identity, privacy & appearance
           </Text>
         </View>
         <View style={[styles.shield, { backgroundColor: colors.accent }]}>
           <MaterialCommunityIcons
             name="shield-lock-outline"
-            size={20}
-            color={colors.primary}
+            size={19}
+            color={colors.accentForeground}
           />
         </View>
       </View>
@@ -182,9 +182,9 @@ export default function SettingsScreen() {
 
       <ScrollView
         contentContainerStyle={{
-          paddingHorizontal: 16,
+          paddingHorizontal: 14,
           paddingTop: 14,
-          paddingBottom: Math.max(insets.bottom, 34) + 96,
+          paddingBottom: Math.max(insets.bottom, 24) + 96,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -196,11 +196,11 @@ export default function SettingsScreen() {
             ]}
           >
             <View style={styles.identityTitleRow}>
-              <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+              <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
                 <Text
-                  style={[styles.avatarLetter, { color: colors.accentForeground }]}
+                  style={[styles.avatarLetter, { color: colors.primaryForeground }]}
                 >
-                  {identity.displayName.slice(0, 1).toUpperCase()}
+                  {identity.displayName.slice(0, 2).toUpperCase()}
                 </Text>
               </View>
               <View style={styles.identityName}>
@@ -211,11 +211,11 @@ export default function SettingsScreen() {
                   <View
                     style={[
                       styles.nodeBadge,
-                      { backgroundColor: 'rgba(16, 185, 129, 0.14)' },
+                      { backgroundColor: colors.accent },
                     ]}
                   >
-                    <Text style={[styles.nodeBadgeText, { color: colors.primary }]}>
-                      LOCAL NODE
+                    <Text style={[styles.nodeBadgeText, { color: colors.accentForeground }]}>
+                      Local node
                     </Text>
                   </View>
                 </View>
@@ -229,50 +229,14 @@ export default function SettingsScreen() {
               style={[
                 styles.keyBox,
                 {
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.input,
                   borderColor: colors.border,
                 },
               ]}
             >
               <View style={styles.keyHeaderRow}>
                 <Text style={[styles.keyLabel, { color: colors.mutedForeground }]}>
-                  PUBLIC SIGNING KEY
-                </Text>
-                <Pressable
-                  onPress={() => void copy(identity.signPublic, 'peer')}
-                  style={styles.copyInlineBtn}
-                >
-                  <Feather
-                    name={copied === 'peer' ? 'check' : 'copy'}
-                    size={12}
-                    color={colors.primary}
-                  />
-                  <Text style={[styles.copyInlineText, { color: colors.primary }]}>
-                    {copied === 'peer' ? 'Copied' : 'Copy key'}
-                  </Text>
-                </Pressable>
-              </View>
-              <Text
-                selectable
-                numberOfLines={1}
-                style={[styles.keyText, { color: colors.foreground }]}
-              >
-                {identity.signPublic}
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.keyBox,
-                {
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <View style={styles.keyHeaderRow}>
-                <Text style={[styles.keyLabel, { color: colors.mutedForeground }]}>
-                  YOUR @USERNAME HANDLE
+                  Your @username handle
                 </Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <Pressable
@@ -297,7 +261,7 @@ export default function SettingsScreen() {
                       color={colors.primary}
                     />
                     <Text style={[styles.copyInlineText, { color: colors.primary }]}>
-                      {copied === "username" ? "Copied" : "Copy @username"}
+                      {copied === "username" ? "Copied" : "Copy"}
                     </Text>
                   </Pressable>
                 </View>
@@ -322,7 +286,7 @@ export default function SettingsScreen() {
                       color: colors.foreground,
                       paddingHorizontal: 10,
                       fontSize: 13,
-                      fontWeight: "700",
+                      fontWeight: "600",
                     }}
                   />
                   <Pressable
@@ -343,7 +307,7 @@ export default function SettingsScreen() {
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ color: colors.primaryForeground, fontSize: 12, fontWeight: "800" }}>
+                    <Text style={{ color: colors.primaryForeground, fontSize: 12, fontWeight: "700" }}>
                       Save
                     </Text>
                   </Pressable>
@@ -351,17 +315,53 @@ export default function SettingsScreen() {
               ) : (
                 <Text
                   selectable
-                  style={[styles.keyText, { color: colors.primary, fontSize: 14, fontWeight: "800" }]}
+                  style={[styles.keyText, { color: colors.primary, fontSize: 14, fontWeight: "700" }]}
                 >
                   @{myUsername}
                 </Text>
               )}
             </View>
+
+            <View
+              style={[
+                styles.keyBox,
+                {
+                  backgroundColor: colors.input,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <View style={styles.keyHeaderRow}>
+                <Text style={[styles.keyLabel, { color: colors.mutedForeground }]}>
+                  Public signing key
+                </Text>
+                <Pressable
+                  onPress={() => void copy(identity.signPublic, 'peer')}
+                  style={styles.copyInlineBtn}
+                >
+                  <Feather
+                    name={copied === 'peer' ? 'check' : 'copy'}
+                    size={12}
+                    color={colors.primary}
+                  />
+                  <Text style={[styles.copyInlineText, { color: colors.primary }]}>
+                    {copied === 'peer' ? 'Copied' : 'Copy key'}
+                  </Text>
+                </Pressable>
+              </View>
+              <Text
+                selectable
+                numberOfLines={1}
+                style={[styles.keyText, { color: colors.foreground }]}
+              >
+                {identity.signPublic}
+              </Text>
+            </View>
           </View>
         ) : null}
 
         <Text style={[styles.section, { color: colors.mutedForeground }]}>
-          APPEARANCE & THEME
+          Appearance & accent
         </Text>
         <View
           style={[
@@ -372,16 +372,16 @@ export default function SettingsScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-                <Feather name={themeMode === "dark" ? "moon" : "sun"} size={17} color={colors.primary} />
+                <Feather name={themeMode === "dark" ? "moon" : "sun"} size={17} color={colors.accentForeground} />
               </View>
               <View>
-                <Text style={[styles.rowTitle, { color: colors.foreground }]}>Appearance</Text>
+                <Text style={[styles.rowTitle, { color: colors.foreground }]}>Theme mode</Text>
                 <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
-                  {themeMode === "dark" ? "Dark mode active" : "Light mode active"}
+                  {themeMode === "dark" ? "Charcoal slate dark" : "Warm stone light"}
                 </Text>
               </View>
             </View>
-            <View style={{ flexDirection: "row", backgroundColor: colors.secondary, borderRadius: 10, padding: 3, gap: 4 }}>
+            <View style={{ flexDirection: "row", backgroundColor: colors.secondary, borderRadius: 99, padding: 3, gap: 4 }}>
               {(["light", "dark"] as const).map((m) => {
                 const active = themeMode === m;
                 return (
@@ -391,12 +391,12 @@ export default function SettingsScreen() {
                     style={{
                       paddingHorizontal: 12,
                       paddingVertical: 6,
-                      borderRadius: 8,
+                      borderRadius: 99,
                       backgroundColor: active ? colors.primary : "transparent",
                     }}
                   >
                     <Text style={{ fontSize: 12, fontWeight: "700", color: active ? colors.primaryForeground : colors.mutedForeground }}>
-                      {m === "light" ? "☀ Light" : "🌙 Dark"}
+                      {m === "light" ? "Light" : "Dark"}
                     </Text>
                   </Pressable>
                 );
@@ -404,11 +404,11 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={[styles.divider, { backgroundColor: colors.border, marginLeft: 0 }]} />
 
           <View style={{ gap: 10 }}>
-            <Text style={[styles.rowTitle, { color: colors.foreground }]}>Color Theme</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            <Text style={[styles.rowTitle, { color: colors.foreground }]}>Accent palette</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {THEME_OPTIONS.map((t) => {
                 const selected = themeId === t.id;
                 return (
@@ -420,8 +420,8 @@ export default function SettingsScreen() {
                       alignItems: "center",
                       gap: 8,
                       paddingHorizontal: 12,
-                      paddingVertical: 9,
-                      borderRadius: 12,
+                      paddingVertical: 8,
+                      borderRadius: 99,
                       backgroundColor: selected ? colors.accent : colors.secondary,
                       borderWidth: 1.5,
                       borderColor: selected ? t.swatch : colors.border,
@@ -429,15 +429,13 @@ export default function SettingsScreen() {
                   >
                     <View
                       style={{
-                        width: 18,
-                        height: 18,
-                        borderRadius: 9,
+                        width: 14,
+                        height: 14,
+                        borderRadius: 7,
                         backgroundColor: t.swatch,
-                        borderWidth: selected ? 2 : 0,
-                        borderColor: colors.foreground,
                       }}
                     />
-                    <Text style={{ fontSize: 13, fontWeight: selected ? "700" : "500", color: colors.foreground }}>
+                    <Text style={{ fontSize: 12.5, fontWeight: selected ? "700" : "500", color: colors.foreground }}>
                       {t.name}
                     </Text>
                   </Pressable>
@@ -448,7 +446,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={[styles.section, { color: colors.mutedForeground }]}>
-          NOTIFICATIONS & CHAT PREFERENCES
+          Discovery & incognito
         </Text>
         <View
           style={[
@@ -458,11 +456,67 @@ export default function SettingsScreen() {
         >
           <View style={styles.switchRow}>
             <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-              <Feather name="bell" size={17} color={colors.primary} />
+              <Feather name="eye" size={17} color={colors.accentForeground} />
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Message & Call Notifications
+                Listed in public @username directory
+              </Text>
+              <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
+                Turn off to stay invisible in search while messaging existing contacts
+              </Text>
+            </View>
+            <Switch
+              value={preferences.publicDirectoryEnabled !== false}
+              onValueChange={(val) =>
+                void updatePreferences({ publicDirectoryEnabled: val })
+              }
+              trackColor={{ false: colors.secondary, true: colors.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+          <View style={styles.switchRow}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
+              <Feather name="user-x" size={17} color={colors.accentForeground} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: colors.foreground }]}>
+                Incognito contact requests
+              </Text>
+              <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
+                Send a random Guest alias instead of your profile name when knocking
+              </Text>
+            </View>
+            <Switch
+              value={preferences.incognitoMode === true}
+              onValueChange={(val) =>
+                void updatePreferences({ incognitoMode: val })
+              }
+              trackColor={{ false: colors.secondary, true: colors.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        </View>
+
+        <Text style={[styles.section, { color: colors.mutedForeground }]}>
+          Notifications & chat preferences
+        </Text>
+        <View
+          style={[
+            styles.groupCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.switchRow}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
+              <Feather name="bell" size={17} color={colors.accentForeground} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: colors.foreground }]}>
+                Message & call notifications
               </Text>
               <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
                 {notificationPermission === 'granted'
@@ -484,11 +538,11 @@ export default function SettingsScreen() {
 
           <View style={styles.switchRow}>
             <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-              <Feather name="volume-2" size={17} color={colors.primary} />
+              <Feather name="volume-2" size={17} color={colors.accentForeground} />
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Sound & Vibration
+                Sound & vibration
               </Text>
               <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
                 Play chime & vibrate on incoming messages and calls
@@ -509,12 +563,12 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="check-all"
                 size={18}
-                color={colors.primary}
+                color={colors.accentForeground}
               />
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Read Receipts
+                Read receipts
               </Text>
               <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
                 Let contacts know when you have opened their messages
@@ -534,11 +588,11 @@ export default function SettingsScreen() {
 
           <View style={styles.switchRow}>
             <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-              <Feather name="message-square" size={17} color={colors.primary} />
+              <Feather name="message-square" size={17} color={colors.accentForeground} />
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Typing Indicators
+                Typing indicators
               </Text>
               <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
                 Share live typing status over active P2P tunnels
@@ -556,7 +610,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={[styles.section, { color: colors.mutedForeground }]}>
-          P2P MESH & SIGNALING STATUS
+          P2P mesh & signaling
         </Text>
         <View
           style={[
@@ -569,12 +623,12 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="transit-connection-variant"
                 size={18}
-                color={colors.primary}
+                color={colors.accentForeground}
               />
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Nostr + WebTorrent Discovery
+                Nostr + WebTorrent discovery
               </Text>
               <Text style={[styles.rowSub, { color: colors.mutedForeground }]}>
                 {nodeStatus === 'offline'
@@ -593,7 +647,7 @@ export default function SettingsScreen() {
               {reconnecting ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Text style={[styles.resyncBtnText, { color: colors.primary }]}>
+                <Text style={[styles.resyncBtnText, { color: colors.foreground }]}>
                   Resync
                 </Text>
               )}
@@ -602,7 +656,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={[styles.section, { color: colors.mutedForeground }]}>
-          IDENTITY & KEY BACKUP
+          Identity & key backup
         </Text>
         <Pressable
           onPress={() => openBackup('export')}
@@ -612,7 +666,7 @@ export default function SettingsScreen() {
           ]}
         >
           <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-            <Feather name="download" size={17} color={colors.primary} />
+            <Feather name="download" size={17} color={colors.accentForeground} />
           </View>
           <View style={styles.rowText}>
             <Text style={[styles.rowTitle, { color: colors.foreground }]}>
@@ -622,7 +676,7 @@ export default function SettingsScreen() {
               Encrypt your private keys with a passphrase
             </Text>
           </View>
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          <Feather name="chevron-right" size={17} color={colors.mutedForeground} />
         </Pressable>
         <Pressable
           onPress={() => openBackup('import')}
@@ -631,12 +685,12 @@ export default function SettingsScreen() {
             {
               backgroundColor: colors.card,
               borderColor: colors.border,
-              marginTop: 9,
+              marginTop: 8,
             },
           ]}
         >
           <View style={[styles.rowIcon, { backgroundColor: colors.accent }]}>
-            <Feather name="upload" size={17} color={colors.primary} />
+            <Feather name="upload" size={17} color={colors.accentForeground} />
           </View>
           <View style={styles.rowText}>
             <Text style={[styles.rowTitle, { color: colors.foreground }]}>
@@ -646,16 +700,16 @@ export default function SettingsScreen() {
               Restore an existing peer identity onto this device
             </Text>
           </View>
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          <Feather name="chevron-right" size={17} color={colors.mutedForeground} />
         </Pressable>
 
         <Text
           style={[
             styles.section,
-            { color: colors.destructive, marginTop: 22 },
+            { color: colors.destructive, marginTop: 20 },
           ]}
         >
-          DANGER ZONE
+          Danger zone
         </Text>
         <Pressable
           onPress={confirmWipe}
@@ -664,7 +718,7 @@ export default function SettingsScreen() {
             { backgroundColor: colors.card, borderColor: colors.destructive },
           ]}
         >
-          <View style={[styles.rowIcon, { backgroundColor: '#381E22' }]}>
+          <View style={[styles.rowIcon, { backgroundColor: 'rgba(201, 90, 86, 0.14)' }]}>
             <Feather name="trash-2" size={17} color={colors.destructive} />
           </View>
           <View style={styles.rowText}>
@@ -675,7 +729,7 @@ export default function SettingsScreen() {
               Permanently erase keys, contacts, history, and queued outbox
             </Text>
           </View>
-          <Feather name="chevron-right" size={18} color={colors.destructive} />
+          <Feather name="chevron-right" size={17} color={colors.destructive} />
         </Pressable>
         <Text style={[styles.version, { color: colors.mutedForeground }]}>
           P2P Messenger · End-to-End Encrypted · Local-First
@@ -689,7 +743,7 @@ export default function SettingsScreen() {
         onRequestClose={() => setBackupMode(null)}
       >
         <View
-          style={[styles.modalShade, { backgroundColor: 'rgba(0,0,0,0.75)' }]}
+          style={[styles.modalShade, { backgroundColor: 'rgba(0,0,0,0.65)' }]}
         >
           <View
             style={[
@@ -711,7 +765,7 @@ export default function SettingsScreen() {
                 <Text
                   style={[
                     styles.rowSub,
-                    { color: colors.mutedForeground, marginTop: 5 },
+                    { color: colors.mutedForeground, marginTop: 4 },
                   ]}
                 >
                   {backupMode === 'export'
@@ -738,7 +792,7 @@ export default function SettingsScreen() {
                   styles.backupInput,
                   {
                     color: colors.foreground,
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.input,
                     borderColor: colors.border,
                   },
                 ]}
@@ -754,7 +808,7 @@ export default function SettingsScreen() {
                 styles.passInput,
                 {
                   color: colors.foreground,
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.input,
                   borderColor: colors.border,
                 },
               ]}
@@ -795,7 +849,7 @@ export default function SettingsScreen() {
                         styles.backupOutput,
                         {
                           color: colors.mutedForeground,
-                          backgroundColor: colors.background,
+                          backgroundColor: colors.input,
                           borderColor: colors.border,
                         },
                       ]}
@@ -872,32 +926,27 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: {
-    paddingHorizontal: 18,
-    paddingBottom: 13,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  eyebrow: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 1,
-  },
-  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6 },
+  title: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
+  subtitle: { fontSize: 11.5, marginTop: 1 },
   shield: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
   identityCard: {
     borderWidth: 1,
-    borderRadius: 20,
-    padding: 16,
-    gap: 13,
+    borderRadius: 18,
+    padding: 15,
+    gap: 12,
   },
   identityTitleRow: {
     flexDirection: 'row',
@@ -905,37 +954,36 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 17,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 19, fontWeight: '800' },
-  identityName: { flex: 1, gap: 4 },
+  avatarLetter: { fontSize: 17, fontWeight: '700' },
+  identityName: { flex: 1, gap: 3 },
   nameBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  name: { fontSize: 16, fontWeight: '800' },
+  name: { fontSize: 15.5, fontWeight: '700' },
   nodeBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 99,
   },
   nodeBadgeText: {
-    fontSize: 8.5,
-    fontWeight: '800',
-    letterSpacing: 0.6,
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   local: { fontSize: 11.5 },
   keyBox: {
-    borderRadius: 13,
+    borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    gap: 5,
+    gap: 4,
   },
   keyHeaderRow: {
     flexDirection: 'row',
@@ -943,9 +991,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   keyLabel: {
-    fontSize: 9,
-    letterSpacing: 1.2,
-    fontWeight: '800',
+    fontSize: 11,
+    fontWeight: '600',
   },
   copyInlineBtn: {
     flexDirection: 'row',
@@ -953,111 +1000,80 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   copyInlineText: {
-    fontSize: 10.5,
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontWeight: '600',
   },
   keyText: {
     fontSize: 11.5,
     fontFamily: 'monospace',
   },
-  identityActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-  },
-  identityActionBtn: {
-    flex: 1,
-    height: 42,
-    borderRadius: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-  },
-  identityActionText: {
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  qrBlock: {
-    alignItems: 'center',
-    borderTopWidth: 1,
-    paddingTop: 15,
-    gap: 10,
-  },
-  qrCopy: {
-    fontSize: 11,
-    textAlign: 'center',
-    lineHeight: 16,
-    paddingHorizontal: 12,
-  },
   section: {
-    fontSize: 10,
-    letterSpacing: 1.3,
-    fontWeight: '800',
-    marginTop: 20,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 18,
     marginBottom: 8,
     paddingHorizontal: 2,
   },
   groupCard: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   switchRow: {
-    minHeight: 68,
+    minHeight: 64,
     paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
   row: {
     borderWidth: 1,
-    borderRadius: 17,
-    minHeight: 66,
+    borderRadius: 16,
+    minHeight: 62,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
   rowIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowText: { flex: 1, gap: 3 },
-  rowTitle: { fontSize: 13.5, fontWeight: '700' },
-  rowSub: { fontSize: 11, lineHeight: 15 },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 13.5, fontWeight: '600' },
+  rowSub: { fontSize: 11.5, lineHeight: 15.5 },
   resyncBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    paddingVertical: 6,
+    borderRadius: 99,
     borderWidth: 1,
   },
   resyncBtnText: {
-    fontSize: 11.5,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
   },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 63 },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 60 },
   wipeRow: {
     borderWidth: 1,
-    borderRadius: 17,
-    minHeight: 66,
+    borderRadius: 16,
+    minHeight: 62,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
-  version: { textAlign: 'center', fontSize: 10.5, marginTop: 20 },
+  version: { textAlign: 'center', fontSize: 11, marginTop: 18 },
   modalShade: { flex: 1, justifyContent: 'flex-end' },
   modal: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
     borderWidth: 1,
-    paddingHorizontal: 21,
-    paddingTop: 23,
+    paddingHorizontal: 20,
+    paddingTop: 22,
     gap: 12,
     maxHeight: '92%',
   },
@@ -1065,40 +1081,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 5,
+    marginBottom: 4,
   },
-  modalTitle: { fontSize: 20, fontWeight: '800' },
+  modalTitle: { fontSize: 18, fontWeight: '700' },
   passInput: {
-    height: 50,
+    height: 46,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 14,
-    fontSize: 13,
+    fontSize: 13.5,
   },
   backupInput: {
-    height: 125,
+    height: 120,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 13,
     paddingTop: 12,
     textAlignVertical: 'top',
-    fontSize: 11,
+    fontSize: 12,
   },
   backupOutput: {
-    height: 110,
+    height: 105,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 12,
     padding: 12,
     textAlignVertical: 'top',
-    fontSize: 10,
+    fontSize: 11,
   },
   modalAction: {
-    minHeight: 50,
-    borderRadius: 15,
+    minHeight: 46,
+    borderRadius: 99,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
   },
-  modalActionText: { fontSize: 13, fontWeight: '800' },
-  result: { fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 1 },
+  modalActionText: { fontSize: 13.5, fontWeight: '700' },
+  result: { fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 2 },
 });
