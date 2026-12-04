@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Animated,
   FlatList,
@@ -12,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import ConnectionBanner from '@/components/ConnectionBanner';
-import { useColors } from '@/hooks/useColors';
+import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
 import type { ChatMessage, Contact } from '@/lib/types';
@@ -244,7 +243,7 @@ function AnimatedChatRow({
 
 export default function ChatsScreen() {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeInsets();
   const { contacts, messages, connectionStatus, identity } = useMessenger();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterKind>('all');

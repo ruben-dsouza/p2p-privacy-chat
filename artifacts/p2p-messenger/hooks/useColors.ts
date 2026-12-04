@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import colors, { ColorPalette, THEMES, ThemeId, ThemeMode } from '@/constants/colors';
 
@@ -90,5 +92,19 @@ export function useColors() {
     radius: colors.radius,
     themeId: ctx.themeId ?? 'sage',
     themeMode: ctx.themeMode ?? 'light',
+  };
+}
+
+export function useSafeInsets() {
+  const insets = useSafeAreaInsets();
+  const isAndroidWeb =
+    Platform.OS === 'web' &&
+    typeof navigator !== 'undefined' &&
+    /Android/i.test(navigator.userAgent);
+  return {
+    top: Math.max(insets.top, isAndroidWeb ? 34 : 16),
+    bottom: Math.max(insets.bottom, isAndroidWeb ? 22 : 12),
+    left: insets.left,
+    right: insets.right,
   };
 }

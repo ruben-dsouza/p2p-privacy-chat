@@ -31,11 +31,11 @@ function ThemedShell() {
       const nativeBridge = (window as any).AndroidNative;
       if (nativeBridge && typeof nativeBridge.setSystemBars === 'function') {
         try {
-          nativeBridge.setSystemBars(colors.background, colors.card, isLight);
+          nativeBridge.setSystemBars(colors.panel, colors.background, isLight);
         } catch {}
       }
     }
-  }, [colors.background, colors.card, colors.themeMode]);
+  }, [colors.background, colors.panel, colors.themeMode]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>

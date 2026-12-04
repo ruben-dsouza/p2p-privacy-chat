@@ -11,9 +11,8 @@ import {
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ConnectionBanner from '@/components/ConnectionBanner';
-import { useColors } from '@/hooks/useColors';
+import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
 import type { Contact, DirectoryProfile } from '@/lib/types';
@@ -28,7 +27,7 @@ function avatarText(name: string) {
 
 export default function ContactsScreen() {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeInsets();
   const {
     identity,
     contacts,

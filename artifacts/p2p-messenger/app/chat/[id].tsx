@@ -16,10 +16,9 @@ import {
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AudioControl from '@/components/AudioControl';
 import ConnectionBanner from '@/components/ConnectionBanner';
-import { useColors } from '@/hooks/useColors';
+import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
@@ -133,7 +132,7 @@ function triggerFileDownload(base64Data: string, mimeType: string, fileName: str
 
 export default function ChatScreen() {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const contactId = Array.isArray(id) ? id[0] : id;
   const {
