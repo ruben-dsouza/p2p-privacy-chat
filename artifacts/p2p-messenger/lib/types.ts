@@ -14,6 +14,7 @@ export interface LocalIdentity extends PublicIdentity {
 export interface Contact extends PublicIdentity {
   id: string;
   addedAt: number;
+  alias?: string;
 }
 
 export interface DirectoryProfile extends PublicIdentity {
@@ -101,6 +102,8 @@ export interface AppPreferences {
   soundEnabled: boolean;
   readReceiptsEnabled: boolean;
   typingIndicatorsEnabled: boolean;
+  publicDirectoryEnabled: boolean;
+  incognitoMode: boolean;
 }
 
 export interface InAppNotification {

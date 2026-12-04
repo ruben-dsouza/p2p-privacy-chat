@@ -133,15 +133,18 @@ function verifyProfilePayload(raw: unknown): DirectoryProfile | null {
   }
 }
 
-function signKnockPayload(identity: LocalIdentity, targetSignPublic: string): SignedKnockContent {
-  const username = resolveIdentityUsername(identity);
+function signKnockPayload(identity: LocalIdentity, targetSignPublic: string, incognitoAlias?: string): SignedKnockContent {
+  const effectiveName = incognitoAlias?.trim() || identity.displayName;
+  const username = incognitoAlias?.trim()
+    ? `anon.${identity.signPublic.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6)}`
+    : resolveIdentityUsername(identity);
   const timestamp = Date.now();
   const payloadText = [
     'p2p-dir-knock:v2',
     targetSignPublic,
     identity.signPublic,
     identity.boxPublic,
-    identity.displayName,
+    effectiveName,
     username,
     String(timestamp),
   ].join('\n');
@@ -154,7 +157,7 @@ function signKnockPayload(identity: LocalIdentity, targetSignPublic: string): Si
     sender: {
       signPublic: identity.signPublic,
       boxPublic: identity.boxPublic,
-      displayName: identity.displayName,
+      displayName: effectiveName,
       username,
     },
     timestamp,
@@ -350,6 +353,8 @@ export class UsernameDirectory {
   private sockets = new Map<string, WebSocket>();
   private announceTimer: ReturnType<typeof setInterval> | null = null;
   private stopped = false;
+  private isPublic = true;
+  private incognito = false;
 
   constructor(
     private identity: LocalIdentity,
@@ -358,7 +363,18 @@ export class UsernameDirectory {
 
   updateIdentity(nextIdentity: LocalIdentity): void {
     this.identity = nextIdentity;
-    void this.broadcastProfile();
+    if (this.isPublic) {
+      void this.broadcastProfile();
+    }
+  }
+
+  setPrivacyOptions(opts: { publicDirectoryEnabled: boolean; incognitoMode: boolean }): void {
+    const becamePublic = !this.isPublic && opts.publicDirectoryEnabled;
+    this.isPublic = opts.publicDirectoryEnabled;
+    this.incognito = opts.incognitoMode;
+    if (becamePublic) {
+      void this.broadcastProfile();
+    }
   }
 
   getProfiles(): DirectoryProfile[] {
@@ -441,7 +457,7 @@ export class UsernameDirectory {
   }
 
   private async publishProfileToSocket(ws: WebSocket): Promise<void> {
-    if (ws.readyState !== WebSocket.OPEN) return;
+    if (!this.isPublic || ws.readyState !== WebSocket.OPEN) return;
     try {
       const profile = signProfilePayload(this.identity);
       const event = await buildSignedNostrEvent(
@@ -475,7 +491,7 @@ export class UsernameDirectory {
   }
 
   async broadcastProfile(): Promise<void> {
-    if (this.stopped) return;
+    if (this.stopped || !this.isPublic) return;
     for (const ws of this.sockets.values()) {
       if (ws.readyState === WebSocket.OPEN) {
         await this.publishProfileToSocket(ws);
@@ -517,7 +533,10 @@ export class UsernameDirectory {
   async sendKnock(targetSignPublic: string): Promise<void> {
     if (this.stopped) return;
     try {
-      const knock = signKnockPayload(this.identity, targetSignPublic);
+      const alias = this.incognito
+        ? `Guest-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+        : undefined;
+      const knock = signKnockPayload(this.identity, targetSignPublic, alias);
       const event = await buildSignedNostrEvent(
         this.identity,
         `knock:${this.identity.signPublic}:${targetSignPublic}`,

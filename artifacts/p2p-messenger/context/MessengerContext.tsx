@@ -86,6 +86,7 @@ interface MessengerContextValue {
   updateUsername(username: string): Promise<void>;
   restoreIdentity(identity: LocalIdentity): Promise<void>;
   addContact(identity: PublicIdentity): Promise<Contact>;
+  renameContact(contactId: string, alias: string): Promise<void>;
   removeContact(contactId: string): Promise<void>;
   sendText(contactId: string, text: string): Promise<void>;
   sendAttachment(contactId: string, file: File, kind: 'image' | 'audio' | 'video' | 'file'): Promise<void>;
@@ -542,6 +543,10 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
         });
       },
     });
+    directory.setPrivacyOptions({
+      publicDirectoryEnabled: preferencesRef.current.publicDirectoryEnabled,
+      incognitoMode: preferencesRef.current.incognitoMode,
+    });
     directoryRef.current = directory;
     void directory.start();
 
@@ -593,6 +598,10 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       const next = { ...preferencesRef.current, notificationsEnabled: true };
       setPreferences(next);
       savePreferences(next);
+      directoryRef.current?.setPrivacyOptions({
+        publicDirectoryEnabled: next.publicDirectoryEnabled,
+        incognitoMode: next.incognitoMode,
+      });
     }
     return granted;
   }, []);
@@ -671,6 +680,23 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
     }));
     await managerRef.current?.syncContacts(nextContacts);
     return contact;
+  }, []);
+
+  const renameContact = useCallback(async (contactId: string, alias: string) => {
+    const existing = contactsRef.current.find((c) => c.id === contactId);
+    if (!existing) return;
+    const cleanAlias = alias.trim().slice(0, 48);
+    const updated: Contact = {
+      ...existing,
+      alias: cleanAlias || undefined,
+      displayName: cleanAlias || existing.displayName,
+    };
+    await saveContact(updated);
+    const nextContacts = contactsRef.current.map((c) =>
+      c.id === contactId ? updated : c,
+    );
+    contactsRef.current = nextContacts;
+    setContacts(nextContacts);
   }, []);
 
   const removeContact = useCallback(
@@ -882,6 +908,7 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       updateUsername,
       restoreIdentity,
       addContact,
+      renameContact,
       removeContact,
       sendText,
       sendAttachment,
@@ -925,6 +952,7 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       updateUsername,
       restoreIdentity,
       addContact,
+      renameContact,
       removeContact,
       sendText,
       sendAttachment,
