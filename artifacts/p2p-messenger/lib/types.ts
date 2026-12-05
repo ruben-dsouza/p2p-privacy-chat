@@ -3,6 +3,8 @@ export interface PublicIdentity {
   boxPublic: string;
   displayName: string;
   username?: string;
+  avatarPhoto?: string;
+  avatarColorId?: string;
 }
 
 export interface LocalIdentity extends PublicIdentity {
@@ -122,3 +124,15 @@ export interface LocalSnapshot {
 
 export type ConnectionStatus = 'searching' | 'connected' | 'offline';
 export type NodeStatus = 'online' | 'connecting' | 'offline';
+
+export interface CallLogEntry {
+  id: string;
+  contactId: string;
+  displayName: string;
+  username: string;
+  mode: CallMode;
+  direction: 'incoming' | 'outgoing';
+  missed: boolean;
+  startedAt: number;
+  durationSec: number;
+}
