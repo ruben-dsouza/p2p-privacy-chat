@@ -379,7 +379,7 @@ export class UsernameDirectory {
 
   getProfiles(): DirectoryProfile[] {
     return Array.from(this.profiles.values()).sort(
-      (a, b) => b.updatedAt - a.updatedAt,
+      (a, b) => a.updatedAt - b.updatedAt,
     );
   }
 

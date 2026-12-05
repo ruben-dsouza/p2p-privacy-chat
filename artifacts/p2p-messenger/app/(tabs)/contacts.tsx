@@ -24,6 +24,11 @@ function avatarText(name: string) {
     .join('');
 }
 
+function keyShortTag(signPublic: string): string {
+  const clean = signPublic.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return (clean.slice(0, 4) || 'node').padEnd(4, '0');
+}
+
 export default function ContactsScreen() {
   const colors = useColors();
   const insets = useSafeInsets();
@@ -65,17 +70,37 @@ export default function ContactsScreen() {
     });
   }, [contacts, query]);
 
+  const handleCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    if (myUsername) {
+      counts.set(myUsername.toLowerCase(), 1);
+    }
+    for (const c of contacts) {
+      const h = resolveIdentityUsername(c).toLowerCase();
+      counts.set(h, (counts.get(h) ?? 0) + 1);
+    }
+    for (const p of directoryProfiles) {
+      if (p.signPublic === identity?.signPublic) continue;
+      if (contacts.some((c) => c.id === p.signPublic)) continue;
+      const h = p.username.toLowerCase();
+      counts.set(h, (counts.get(h) ?? 0) + 1);
+    }
+    return counts;
+  }, [directoryProfiles, contacts, identity?.signPublic, myUsername]);
+
   const discoverablePeople = useMemo(() => {
     const existingIds = new Set(contacts.map((c) => c.id));
-    return directoryProfiles.filter((profile) => {
-      if (existingIds.has(profile.signPublic)) return false;
-      if (profile.signPublic === identity?.signPublic) return false;
-      if (!query) return true;
-      return (
-        profile.displayName.toLowerCase().includes(query) ||
-        profile.username.toLowerCase().includes(query)
-      );
-    });
+    return directoryProfiles
+      .filter((profile) => {
+        if (existingIds.has(profile.signPublic)) return false;
+        if (profile.signPublic === identity?.signPublic) return false;
+        if (!query) return true;
+        return (
+          profile.displayName.toLowerCase().includes(query) ||
+          profile.username.toLowerCase().includes(query)
+        );
+      })
+      .sort((a, b) => a.updatedAt - b.updatedAt);
   }, [directoryProfiles, contacts, identity?.signPublic, query]);
 
   const copyMyHandle = async () => {
@@ -306,12 +331,28 @@ export default function ContactsScreen() {
                       >
                         {profile.displayName}
                       </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={[styles.usernameSub, { color: colors.primary }]}
-                      >
-                        @{profile.username}
-                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.usernameSub, { color: colors.primary }]}
+                        >
+                          @{profile.username} #{keyShortTag(profile.signPublic)}
+                        </Text>
+                        {(handleCounts.get(profile.username.toLowerCase()) ?? 0) > 1 ? (
+                          <View
+                            style={{
+                              backgroundColor: 'rgba(217, 119, 6, 0.15)',
+                              paddingHorizontal: 6,
+                              paddingVertical: 2,
+                              borderRadius: 6,
+                            }}
+                          >
+                            <Text style={{ fontSize: 10, fontWeight: '700', color: '#D97706' }}>
+                              Duplicate handle · Verify key
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
                     </View>
                   </View>
 

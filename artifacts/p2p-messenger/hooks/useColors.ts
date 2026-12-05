@@ -16,15 +16,15 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  themeId: 'sage',
+  themeId: 'terracotta',
   themeMode: 'light',
-  palette: THEMES.sage.light,
+  palette: THEMES.terracotta.light,
   setThemeId: () => {},
   setThemeMode: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeIdState] = useState<ThemeId>('sage');
+  const [themeId, setThemeIdState] = useState<ThemeId>('terracotta');
   const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
 
   useEffect(() => {
@@ -35,8 +35,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     ])
       .then(([savedTheme, savedMode]) => {
         if (!mounted) return;
+        const legacyMap: Record<string, ThemeId> = {
+          sage: 'olive',
+          rose: 'rosewood',
+          blue: 'indigo',
+          brick: 'terracotta',
+        };
         if (savedTheme && savedTheme in THEMES) {
           setThemeIdState(savedTheme as ThemeId);
+        } else if (savedTheme && savedTheme in legacyMap) {
+          setThemeIdState(legacyMap[savedTheme]);
         }
         if (savedMode === 'light' || savedMode === 'dark') {
           setThemeModeState(savedMode as ThemeMode);
@@ -58,7 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     void AsyncStorage.setItem(STORAGE_MODE_KEY, mode).catch(() => {});
   }, []);
 
-  const palette = THEMES[themeId]?.[themeMode] ?? THEMES.sage.light;
+  const palette = THEMES[themeId]?.[themeMode] ?? THEMES.terracotta.light;
 
   const value = useMemo(
     () => ({
@@ -86,11 +94,11 @@ export function useThemeSettings() {
 
 export function useColors() {
   const ctx = useContext(ThemeContext);
-  const palette = ctx.palette ?? THEMES.sage.light;
+  const palette = ctx.palette ?? THEMES.terracotta.light;
   return {
     ...palette,
     radius: colors.radius,
-    themeId: ctx.themeId ?? 'sage',
+    themeId: ctx.themeId ?? 'terracotta',
     themeMode: ctx.themeMode ?? 'light',
   };
 }
