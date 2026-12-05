@@ -16,7 +16,6 @@ import {
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
-import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useSafeInsets, useThemeSettings } from '@/hooks/useColors';
 import { THEME_OPTIONS } from '@/constants/colors';
 import { useMessenger } from '@/context/MessengerContext';
@@ -281,8 +280,6 @@ export default function ProfileSettingsScreen() {
           </View>
         )}
       </View>
-
-      <ConnectionBanner />
 
       <ScrollView
         contentContainerStyle={{

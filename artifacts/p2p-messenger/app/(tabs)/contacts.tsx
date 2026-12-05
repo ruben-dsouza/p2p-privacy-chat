@@ -11,7 +11,6 @@ import {
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
@@ -207,8 +206,6 @@ export default function ContactsScreen() {
           ) : null}
         </View>
       </View>
-
-      <ConnectionBanner />
 
       <ScrollView
         contentContainerStyle={[

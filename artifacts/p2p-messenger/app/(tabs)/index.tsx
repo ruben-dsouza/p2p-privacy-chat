@@ -10,7 +10,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
@@ -371,8 +370,6 @@ export default function ChatsScreen() {
           ) : null}
         </View>
       </View>
-
-      <ConnectionBanner />
 
       <View style={styles.filterRow}>
         {(

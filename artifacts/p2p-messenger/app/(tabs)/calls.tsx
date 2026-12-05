@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { Feather } from '@/components/AppIcons';
 import { router } from 'expo-router';
-import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import type { CallLogEntry, CallMode } from '@/lib/types';
@@ -240,8 +239,6 @@ export default function CallHistoryScreen() {
           ) : null}
         </View>
       </View>
-
-      <ConnectionBanner />
 
       <FlatList
         data={filtered}
