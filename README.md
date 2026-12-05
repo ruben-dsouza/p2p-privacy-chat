@@ -10,6 +10,14 @@ A local-first, serverless peer-to-peer encrypted messenger and voice/video calli
 
 ---
 
+## App Preview
+
+| Chats & Floating Dock | E2E Encrypted Chat | Call History | Profile & Themes |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/chats-screen.svg" width="210" alt="Chats Screen"/> | <img src="docs/screenshots/chat-room.svg" width="210" alt="Encrypted Chat Room"/> | <img src="docs/screenshots/call-history.svg" width="210" alt="Call History"/> | <img src="docs/screenshots/profile-settings.svg" width="210" alt="Profile & Settings"/> |
+
+---
+
 ## How It Works
 
 Unlike traditional messengers that store accounts, contact graphs, and message queues on company servers, **P2P Messenger** runs an independent cryptographic node directly on your device:

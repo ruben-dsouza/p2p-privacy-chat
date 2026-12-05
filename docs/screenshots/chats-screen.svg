@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780">
+  <rect width="390" height="780" rx="38" fill="#131518"/>
+  <rect x="0" y="0" width="390" height="126" rx="0" fill="#1a1d21"/>
+  <text x="24" y="24" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">4:18</text>
+  <rect x="154" y="10" width="82" height="18" rx="9" fill="#090a0c"/>
+  <text x="328" y="24" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">5G · 88%</text>
+
+  <!-- App Header -->
+  <rect x="18" y="44" width="36" height="36" rx="11" fill="#5e8b7e"/>
+  <path d="M30 62l12-5-5 12-2-5-5-2z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <text x="64" y="60" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">P2P Messenger</text>
+  <text x="64" y="75" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11">@alex.mercer · End-to-end encrypted</text>
+  <circle cx="354" cy="62" r="18" fill="rgba(94,139,126,0.22)"/>
+  <circle cx="352" cy="59" r="3.5" fill="none" stroke="#5e8b7e" stroke-width="1.8"/>
+  <path d="M346 68c0-3 2.5-5 6-5s6 2 6 5" fill="none" stroke="#5e8b7e" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Search Bar -->
+  <rect x="18" y="90" width="354" height="34" rx="11" fill="#131518" stroke="#2b3036"/>
+  <circle cx="35" cy="107" r="5.5" fill="none" stroke="#98a0a8" stroke-width="1.6"/>
+  <line x1="39" y1="111" x2="43" y2="115" stroke="#98a0a8" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50" y="111" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Search conversations</text>
+
+  <!-- Filter Pills -->
+  <rect x="18" y="138" width="58" height="25" rx="12.5" fill="#5e8b7e"/>
+  <text x="32" y="154" fill="#fff" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">All (4)</text>
+  <rect x="82" y="138" width="76" height="25" rx="12.5" fill="#21252a" stroke="#2b3036"/>
+  <text x="93" y="154" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">Online (3)</text>
+  <rect x="164" y="138" width="78" height="25" rx="12.5" fill="#21252a" stroke="#2b3036"/>
+  <text x="175" y="154" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">Unread (2)</text>
+  <rect x="248" y="138" width="80" height="25" rx="12.5" fill="#21252a" stroke="#2b3036"/>
+  <text x="259" y="154" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">Queued (1)</text>
+
+  <!-- Row 1: Maya Lin -->
+  <circle cx="42" cy="202" r="22" fill="rgba(94,139,126,0.24)"/>
+  <text x="31" y="207" fill="#5e8b7e" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ML</text>
+  <circle cx="58" cy="218" r="5" fill="#5e8b7e" stroke="#131518" stroke-width="2"/>
+  <text x="76" y="197" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">Maya Lin</text>
+  <text x="320" y="197" fill="#5e8b7e" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">10:42 AM</text>
+  <text x="76" y="216" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600">Sent over the signed release notes.</text>
+  <circle cx="358" cy="213" r="9.5" fill="#5e8b7e"/>
+  <text x="355" y="217" fill="#fff" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">2</text>
+
+  <!-- Row 2: Liam Vance -->
+  <circle cx="42" cy="268" r="22" fill="rgba(94,139,126,0.24)"/>
+  <text x="33" y="273" fill="#5e8b7e" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">LV</text>
+  <circle cx="58" cy="284" r="5" fill="#5e8b7e" stroke="#131518" stroke-width="2"/>
+  <text x="76" y="263" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Liam Vance</text>
+  <text x="326" y="263" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11">9:15 AM</text>
+  <text x="76" y="282" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">✓✓ Direct WebRTC tunnel is super crisp.</text>
+
+  <!-- Row 3: Elena Rostova -->
+  <circle cx="42" cy="334" r="22" fill="rgba(94,139,126,0.24)"/>
+  <text x="32" y="339" fill="#5e8b7e" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ER</text>
+  <text x="76" y="329" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Elena Rostova</text>
+  <text x="318" y="329" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11">Yesterday</text>
+  <text x="76" y="348" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">✓ Ping me when your phone is online</text>
+  <rect x="314" y="336" width="54" height="17" rx="8.5" fill="#262b31"/>
+  <text x="321" y="348" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600">1 queued</text>
+
+  <!-- Row 4: Noah Sterling -->
+  <circle cx="42" cy="400" r="22" fill="rgba(94,139,126,0.24)"/>
+  <text x="32" y="405" fill="#5e8b7e" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">NS</text>
+  <circle cx="58" cy="416" r="5" fill="#5e8b7e" stroke="#131518" stroke-width="2"/>
+  <text x="76" y="395" fill="#e7e9eb" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Noah Sterling</text>
+  <text x="348" y="395" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="11">Thu</text>
+  <text x="76" y="414" fill="#98a0a8" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Verified your 12-word safety fingerprint!</text>
+
+  <!-- Floating 4-Slot Stadium Dock -->
+  <rect x="45" y="686" width="300" height="58" rx="29" fill="#191c21" stroke="rgba(255,255,255,0.1)"/>
+  <rect x="50" y="691" width="72" height="48" rx="24" fill="rgba(255,255,255,0.13)"/>
+  <!-- Slot 1 Active Chat -->
+  <path d="M94 714.5a7.5 7.5 0 0 1-11.2 6.5L78 722l1.2-4.2A7.5 7.5 0 1 1 94 714.5z" fill="#ffffff"/>
+  <circle cx="95" cy="721" r="4" fill="#ef4444" stroke="#191c21" stroke-width="1.5"/>
+  <!-- Slot 2 Phone -->
+  <path d="M166 719v2.5a1.6 1.6 0 0 1-1.8 1.6 16 16 0 0 1-13.9-13.9 1.6 1.6 0 0 1 1.6-1.8h2.5a1.6 1.6 0 0 1 1.6 1.4l.5 2.2a1.6 1.6 0 0 1-.5 1.6l-1 1a13 13 0 0 0 4.8 4.8l1-1a1.6 1.6 0 0 1 1.6-.5l2.2.5a1.6 1.6 0 0 1 1.4 1.6z" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.9"/>
+  <circle cx="167" cy="721" r="4" fill="#ef4444" stroke="#191c21" stroke-width="1.5"/>
+  <!-- Slot 3 Peers -->
+  <circle cx="229" cy="711" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.9"/>
+  <path d="M223 722v-1.5a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4V722" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Slot 4 Avatar AM -->
+  <circle cx="307" cy="715" r="15" fill="#5e8b7e" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+  <text x="298" y="719" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">AM</text>
+
+  <rect x="137" y="764" width="116" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
+</svg>
