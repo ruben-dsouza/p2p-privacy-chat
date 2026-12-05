@@ -17,7 +17,6 @@ import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import AudioControl from '@/components/AudioControl';
-import ConnectionBanner from '@/components/ConnectionBanner';
 import { useColors, useSafeInsets } from '@/hooks/useColors';
 import { useMessenger } from '@/context/MessengerContext';
 import { resolveIdentityUsername } from '@/lib/crypto';
@@ -655,8 +654,6 @@ export default function ChatScreen() {
           />
         </Pressable>
       </View>
-
-      <ConnectionBanner contactId={contact.id} compact />
 
       {chatMessages.length === 0 ? (
         <View style={[styles.messageList, styles.emptyMessageList]}>
