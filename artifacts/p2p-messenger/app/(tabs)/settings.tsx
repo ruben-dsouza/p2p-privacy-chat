@@ -15,7 +15,6 @@ import {
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@/components/AppIcons';
 import * as Clipboard from 'expo-clipboard';
-import * as ImagePicker from 'expo-image-picker';
 import { useColors, useSafeInsets, useThemeSettings } from '@/hooks/useColors';
 import { THEME_OPTIONS } from '@/constants/colors';
 import { useMessenger } from '@/context/MessengerContext';
@@ -93,7 +92,7 @@ export default function ProfileSettingsScreen() {
   };
 
   const handlePickPhoto = async () => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    if (typeof document !== 'undefined') {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
@@ -112,26 +111,6 @@ export default function ProfileSettingsScreen() {
         reader.readAsDataURL(file);
       };
       input.click();
-      return;
-    }
-
-    try {
-      const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.7,
-        base64: true,
-      });
-      if (res.canceled || !res.assets[0]) return;
-      const asset = res.assets[0];
-      const dataUri = asset.base64
-        ? `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}`
-        : asset.uri;
-      await updateProfile({ avatarPhoto: dataUri });
-      flashSaved();
-    } catch {
-      Alert.alert('Photo unavailable', 'Could not load selected image.');
     }
   };
 
