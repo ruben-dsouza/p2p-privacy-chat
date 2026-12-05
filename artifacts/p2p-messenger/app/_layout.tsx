@@ -40,7 +40,7 @@ function ThemedShell() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar
-        style={colors.themeMode === 'dark' ? 'light' : 'dark'}
+        style={colors.themeMode === 'light' ? 'dark' : 'light'}
       />
       <Slot />
       <NotificationToast />

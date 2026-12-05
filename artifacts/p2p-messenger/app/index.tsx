@@ -230,7 +230,7 @@ export default function OnboardingScreen() {
           </View>
 
           <Pressable
-            onPress={() => setThemeMode(themeMode === 'light' ? 'dark' : 'light')}
+            onPress={() => setThemeMode(themeMode === 'light' ? 'dim' : themeMode === 'dim' ? 'oled' : 'light')}
             style={[
               styles.modePill,
               { backgroundColor: colors.card, borderColor: colors.border },
@@ -242,7 +242,7 @@ export default function OnboardingScreen() {
               color={colors.primary}
             />
             <Text style={[styles.modePillText, { color: colors.foreground }]}>
-              {themeMode === 'light' ? 'Dark' : 'Light'}
+              {themeMode === 'light' ? 'Dim' : themeMode === 'dim' ? 'OLED' : 'Light'}
             </Text>
           </Pressable>
         </View>
