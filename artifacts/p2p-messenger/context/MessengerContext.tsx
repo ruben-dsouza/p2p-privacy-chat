@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DirectCallManager } from '@/lib/call-manager';
 import { createLocalIdentity, openEnvelope, randomId, sealPayload } from '@/lib/crypto';
 import { contactFromInvite } from '@/lib/encoding';
@@ -40,6 +41,7 @@ import { normalizeUsername, resolveIdentityUsername } from '@/lib/crypto';
 import type {
   ActiveCall,
   AppPreferences,
+  CallLogEntry,
   CallMode,
   CallSignal,
   ChatMessage,
@@ -71,6 +73,8 @@ interface MessengerContextValue {
   storageError: string | null;
   activeCall: ActiveCall | null;
   callError: string | null;
+  callLogs: CallLogEntry[];
+  clearCallLogs(): Promise<void>;
   preferences: AppPreferences;
   notificationPermission: 'granted' | 'denied' | 'default' | 'unsupported';
   inAppBanner: InAppNotification | null;
@@ -84,6 +88,7 @@ interface MessengerContextValue {
   refreshDirectory(query?: string): void;
   createIdentity(displayName: string, username?: string): Promise<void>;
   updateUsername(username: string): Promise<void>;
+  updateProfile(updates: { displayName?: string; username?: string; avatarPhoto?: string | null; avatarColorId?: string }): Promise<void>;
   restoreIdentity(identity: LocalIdentity): Promise<void>;
   addContact(identity: PublicIdentity): Promise<Contact>;
   renameContact(contactId: string, alias: string): Promise<void>;
@@ -149,6 +154,15 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
   const [storageError, setStorageError] = useState<string | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveCall | null>(null);
   const [callError, setCallError] = useState<string | null>(null);
+  const [callLogs, setCallLogs] = useState<CallLogEntry[]>([]);
+  const trackedCallRef = useRef<{
+    callId: string;
+    contactId: string;
+    mode: CallMode;
+    direction: 'incoming' | 'outgoing';
+    startedAt: number;
+    connectedAt: number | null;
+  } | null>(null);
   const [preferences, setPreferences] = useState<AppPreferences>(() =>
     loadPreferences(),
   );
@@ -226,6 +240,45 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       },
       (call) => {
         setActiveCall(call);
+        if (call) {
+          const prev = trackedCallRef.current;
+          if (!prev || prev.callId !== call.callId) {
+            trackedCallRef.current = {
+              callId: call.callId,
+              contactId: call.contactId,
+              mode: call.mode,
+              direction: call.phase === 'incoming' ? 'incoming' : 'outgoing',
+              startedAt: Date.now(),
+              connectedAt: call.phase === 'connected' ? Date.now() : null,
+            };
+          } else if (call.phase === 'connected' && !prev.connectedAt) {
+            prev.connectedAt = Date.now();
+          }
+        } else if (trackedCallRef.current) {
+          const ended = trackedCallRef.current;
+          trackedCallRef.current = null;
+          const peer = contactsRef.current.find((item) => item.id === ended.contactId);
+          const durationSec = ended.connectedAt
+            ? Math.max(1, Math.round((Date.now() - ended.connectedAt) / 1000))
+            : 0;
+          const missed = ended.direction === 'incoming' && !ended.connectedAt;
+          const entry: CallLogEntry = {
+            id: ended.callId || randomId(),
+            contactId: ended.contactId,
+            displayName: peer?.displayName ?? 'Peer',
+            username: peer ? resolveIdentityUsername(peer) : 'peer',
+            mode: ended.mode,
+            direction: ended.direction,
+            missed,
+            startedAt: ended.startedAt,
+            durationSec,
+          };
+          setCallLogs((prevLogs) => {
+            const nextLogs = [entry, ...prevLogs.filter((l) => l.id !== entry.id)].slice(0, 100);
+            void AsyncStorage.setItem('p2p_messenger_call_logs_v1', JSON.stringify(nextLogs)).catch(() => {});
+            return nextLogs;
+          });
+        }
         if (call?.phase === 'incoming') {
           const contact = contactsRef.current.find(
             (item) => item.id === call.contactId,
@@ -270,6 +323,13 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
         setIdentity(snapshot.identity);
         setContacts(snapshot.contacts);
         setMessages(snapshot.messages);
+        try {
+          const rawCalls = await AsyncStorage.getItem('p2p_messenger_call_logs_v1');
+          if (rawCalls) {
+            const parsed = JSON.parse(rawCalls);
+            if (Array.isArray(parsed)) setCallLogs(parsed);
+          }
+        } catch {}
         await refreshOutboxCount();
       })
       .catch((error: unknown) => {
@@ -647,6 +707,54 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
     directoryRef.current?.updateIdentity(updated);
   }, []);
 
+  const updateProfile = useCallback(
+    async (updates: {
+      displayName?: string;
+      username?: string;
+      avatarPhoto?: string | null;
+      avatarColorId?: string;
+    }) => {
+      const current = identityRef.current;
+      if (!current) return;
+      let nextUsername = current.username;
+      if (updates.username !== undefined) {
+        const normalized = normalizeUsername(updates.username, current.signPublic);
+        if (normalized.length < 3) {
+          throw new Error('Username must be at least 3 characters.');
+        }
+        nextUsername = normalized;
+      }
+      const nextDisplayName =
+        updates.displayName !== undefined
+          ? updates.displayName.trim().slice(0, 48) || current.displayName
+          : current.displayName;
+      const updated: LocalIdentity = {
+        ...current,
+        displayName: nextDisplayName,
+        username: nextUsername,
+        avatarPhoto:
+          updates.avatarPhoto === null
+            ? undefined
+            : updates.avatarPhoto !== undefined
+              ? updates.avatarPhoto
+              : current.avatarPhoto,
+        avatarColorId:
+          updates.avatarColorId !== undefined
+            ? updates.avatarColorId
+            : current.avatarColorId,
+      };
+      await saveIdentity(updated);
+      setIdentity(updated);
+      directoryRef.current?.updateIdentity(updated);
+    },
+    [],
+  );
+
+  const clearCallLogs = useCallback(async () => {
+    setCallLogs([]);
+    await AsyncStorage.removeItem('p2p_messenger_call_logs_v1').catch(() => {});
+  }, []);
+
   const refreshDirectory = useCallback((query?: string) => {
     directoryRef.current?.queryRelays(query);
   }, []);
@@ -893,6 +1001,8 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       storageError,
       activeCall,
       callError,
+      callLogs,
+      clearCallLogs,
       preferences,
       notificationPermission,
       inAppBanner,
@@ -906,6 +1016,7 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       refreshDirectory,
       createIdentity,
       updateUsername,
+      updateProfile,
       restoreIdentity,
       addContact,
       renameContact,
@@ -937,6 +1048,8 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       storageError,
       activeCall,
       callError,
+      callLogs,
+      clearCallLogs,
       preferences,
       notificationPermission,
       inAppBanner,
@@ -950,6 +1063,7 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       refreshDirectory,
       createIdentity,
       updateUsername,
+      updateProfile,
       restoreIdentity,
       addContact,
       renameContact,

@@ -341,6 +341,37 @@ export function Feather({ name, size = 20, color = '#10B981', style }: IconProps
           <Line x1="9" y1="9" x2="15" y2="15" {...strokeProps} />
         </Svg>
       );
+    case 'phone-incoming':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Polyline points="16 2 16 8 22 8" {...strokeProps} />
+          <Line x1="23" y1="1" x2="16" y2="8" {...strokeProps} />
+          <Path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" {...strokeProps} />
+        </Svg>
+      );
+    case 'phone-outgoing':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Polyline points="23 7 23 1 17 1" {...strokeProps} />
+          <Line x1="16" y1="8" x2="23" y2="1" {...strokeProps} />
+          <Path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" {...strokeProps} />
+        </Svg>
+      );
+    case 'phone-missed':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Line x1="23" y1="1" x2="17" y2="7" {...strokeProps} />
+          <Line x1="17" y1="1" x2="23" y2="7" {...strokeProps} />
+          <Path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" {...strokeProps} />
+        </Svg>
+      );
+    case 'camera':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <Path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" {...strokeProps} />
+          <Circle cx="12" cy="13" r="4" {...strokeProps} />
+        </Svg>
+      );
     case 'moon':
       return (
         <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
