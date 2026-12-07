@@ -5,9 +5,11 @@ import type { ActiveCall } from '@/lib/types';
 export default function CallMedia({
   call,
   backgroundColor,
+  borderColor,
 }: {
   call: ActiveCall;
   backgroundColor: string;
+  borderColor?: string;
 }) {
   const remoteRef = useRef<HTMLVideoElement | HTMLAudioElement>(null);
   const localRef = useRef<HTMLVideoElement>(null);
@@ -16,23 +18,35 @@ export default function CallMedia({
     const element = remoteRef.current;
     if (!element) return;
     element.srcObject = call.remoteStream;
-    if (call.remoteStream) void element.play().catch(() => undefined);
+    if (call.remoteStream) {
+      void element.play().catch(() => undefined);
+    }
   }, [call.remoteStream, call.mode]);
 
   useEffect(() => {
     const element = localRef.current;
     if (!element) return;
     element.srcObject = call.localStream;
-    if (call.localStream) void element.play().catch(() => undefined);
-  }, [call.localStream, call.mode, call.cameraEnabled]);
+    if (call.localStream) {
+      void element.play().catch(() => undefined);
+    }
+  }, [call.localStream, call.mode, call.cameraEnabled, call.screenSharing]);
+
+  const hasRemoteVideo =
+    Boolean(call.remoteStream) && call.remoteStream!.getVideoTracks().length > 0;
+  const showLocalPip =
+    Boolean(call.localStream) &&
+    !call.screenSharing &&
+    call.mode === 'video' &&
+    call.cameraEnabled;
 
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: 22 }]}
     >
       {call.remoteStream
-        ? call.mode === 'video'
+        ? hasRemoteVideo
           ? React.createElement('video', {
               ref: (element: HTMLVideoElement | null) => {
                 remoteRef.current = element;
@@ -49,7 +63,7 @@ export default function CallMedia({
               style: styles.hiddenAudio,
             })
         : null}
-      {call.mode === 'video' && call.localStream
+      {showLocalPip
         ? React.createElement('video', {
             ref: (element: HTMLVideoElement | null) => {
               localRef.current = element;
@@ -57,7 +71,12 @@ export default function CallMedia({
             autoPlay: true,
             muted: true,
             playsInline: true,
-              style: { ...styles.localMedia, backgroundColor },
+            style: {
+              ...styles.localMedia,
+              backgroundColor,
+              borderColor: borderColor ?? 'rgba(255,255,255,0.2)',
+              transform: call.cameraFacing === 'user' ? 'scaleX(-1)' : 'none',
+            },
           })
         : null}
     </View>
@@ -74,14 +93,15 @@ const styles: Record<string, React.CSSProperties> = {
   },
   localMedia: {
     position: 'absolute',
-    top: 20,
-    right: 18,
-    width: 104,
-    height: 148,
+    top: 14,
+    right: 14,
+    width: 96,
+    height: 136,
     objectFit: 'cover',
-    borderRadius: 18,
-    border: '1px solid rgba(255,255,255,0.2)',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderStyle: 'solid',
+    boxShadow: '0 10px 26px rgba(0,0,0,0.4)',
   },
   hiddenAudio: {
     position: 'absolute',

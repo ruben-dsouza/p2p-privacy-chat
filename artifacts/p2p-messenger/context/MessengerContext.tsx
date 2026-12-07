@@ -103,6 +103,9 @@ interface MessengerContextValue {
   endCall(): Promise<void>;
   toggleCallMicrophone(): void;
   toggleCallCamera(): void;
+  toggleCallSpeaker(): void;
+  flipCallCamera(): Promise<void>;
+  toggleScreenShare(): Promise<void>;
   clearCallError(): void;
   wipe(): Promise<void>;
 }
@@ -968,6 +971,18 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
     callManagerRef.current?.toggleCamera();
   }, []);
 
+  const toggleCallSpeaker = useCallback(() => {
+    callManagerRef.current?.toggleSpeaker();
+  }, []);
+
+  const flipCallCamera = useCallback(async () => {
+    await callManagerRef.current?.flipCamera();
+  }, []);
+
+  const toggleScreenShare = useCallback(async () => {
+    await callManagerRef.current?.toggleScreenShare();
+  }, []);
+
   const clearCallError = useCallback(() => setCallError(null), []);
 
   const wipe = useCallback(async () => {
@@ -1031,6 +1046,9 @@ export function MessengerProvider({ children }: { children: React.ReactNode }) {
       endCall,
       toggleCallMicrophone,
       toggleCallCamera,
+      toggleCallSpeaker,
+      flipCallCamera,
+      toggleScreenShare,
       clearCallError,
       wipe,
     }),

@@ -11,6 +11,8 @@ interface CallSession {
   peer: RTCPeerConnection | null;
   pendingOffer: string | null;
   pendingCandidates: IceCandidatePayload[];
+  cameraTrack: MediaStreamTrack | null;
+  screenStream: MediaStream | null;
 }
 
 type SendSignal = (contactId: string, signal: CallSignal) => Promise<void>;
@@ -163,7 +165,7 @@ export class DirectCallManager {
           callId: session.view.callId,
         });
       } catch {
-        // The call is still cleared locally if media setup or permission fails.
+        // Ignore signaling errors during cleanup
       }
       this.finish();
       throw error;
@@ -209,11 +211,143 @@ export class DirectCallManager {
   toggleCamera(): void {
     const session = this.session;
     if (!session?.view.localStream || session.view.mode !== 'video') return;
+    if (session.view.screenSharing) {
+      void this.stopScreenShare(session);
+      return;
+    }
     const nextEnabled = !session.view.cameraEnabled;
     session.view.localStream.getVideoTracks().forEach((track) => {
       track.enabled = nextEnabled;
     });
     this.update(session, { cameraEnabled: nextEnabled });
+  }
+
+  toggleSpeaker(): void {
+    const session = this.session;
+    if (!session) return;
+    this.update(session, { speakerEnabled: !session.view.speakerEnabled });
+  }
+
+  async flipCamera(): Promise<void> {
+    const session = this.session;
+    if (!session?.view.localStream || session.view.mode !== 'video' || session.view.screenSharing) {
+      return;
+    }
+    const nextFacing = session.view.cameraFacing === 'user' ? 'environment' : 'user';
+    const newStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: nextFacing },
+    });
+    const newTrack = newStream.getVideoTracks()[0];
+    if (!newTrack) return;
+
+    const oldTracks = session.view.localStream.getVideoTracks();
+    const sender = session.peer?.getSenders().find((s) => s.track?.kind === 'video');
+    if (sender) {
+      await sender.replaceTrack(newTrack);
+    }
+    oldTracks.forEach((track) => {
+      session.view.localStream?.removeTrack(track);
+      track.stop();
+    });
+    newTrack.enabled = session.view.cameraEnabled;
+    session.view.localStream.addTrack(newTrack);
+    session.cameraTrack = newTrack;
+    this.update(session, { cameraFacing: nextFacing });
+  }
+
+  async toggleScreenShare(): Promise<void> {
+    const session = this.session;
+    if (!session || session.view.phase !== 'connected') return;
+
+    if (session.view.screenSharing) {
+      await this.stopScreenShare(session);
+      return;
+    }
+
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getDisplayMedia !== 'function'
+    ) {
+      throw new Error('Screen sharing is not supported on this browser or device.');
+    }
+
+    const screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: false,
+    });
+    const screenTrack = screenStream.getVideoTracks()[0];
+    if (!screenTrack) {
+      screenStream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    if (this.session !== session) {
+      screenStream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    screenTrack.onended = () => {
+      if (this.session === session && session.view.screenSharing) {
+        void this.stopScreenShare(session);
+      }
+    };
+
+    const existingVideoTrack = session.view.localStream?.getVideoTracks()[0] ?? null;
+    if (existingVideoTrack) {
+      session.cameraTrack = existingVideoTrack;
+      session.view.localStream?.removeTrack(existingVideoTrack);
+    }
+
+    const sender = session.peer?.getSenders().find((s) => s.track?.kind === 'video');
+    if (sender) {
+      await sender.replaceTrack(screenTrack);
+    } else if (session.peer && session.view.localStream) {
+      session.peer.addTrack(screenTrack, session.view.localStream);
+      const offer = await session.peer.createOffer();
+      await session.peer.setLocalDescription(offer);
+      if (offer.sdp) {
+        await this.sendSignal(session.view.contactId, {
+          kind: 'call-offer',
+          callId: session.view.callId,
+          mode: 'video',
+          sdp: offer.sdp,
+        });
+      }
+    }
+
+    session.view.localStream?.addTrack(screenTrack);
+    session.screenStream = screenStream;
+    this.update(session, {
+      screenSharing: true,
+      cameraEnabled: true,
+    });
+  }
+
+  private async stopScreenShare(session: CallSession): Promise<void> {
+    const activeScreenTrack = session.screenStream?.getVideoTracks()[0] ?? null;
+    if (activeScreenTrack) {
+      activeScreenTrack.onended = null;
+      session.view.localStream?.removeTrack(activeScreenTrack);
+      activeScreenTrack.stop();
+    }
+    session.screenStream = null;
+
+    const sender = session.peer?.getSenders().find((s) => s.track?.kind === 'video');
+    if (session.cameraTrack && session.cameraTrack.readyState === 'live') {
+      session.view.localStream?.addTrack(session.cameraTrack);
+      if (sender) {
+        await sender.replaceTrack(session.cameraTrack);
+      }
+    } else if (sender) {
+      await sender.replaceTrack(null);
+    }
+
+    this.update(session, {
+      screenSharing: false,
+      cameraEnabled: Boolean(session.cameraTrack && session.cameraTrack.enabled),
+    });
   }
 
   dispose(): void {
@@ -237,10 +371,16 @@ export class DirectCallManager {
         remoteStream: null,
         muted: false,
         cameraEnabled: true,
+        screenSharing: false,
+        speakerEnabled: true,
+        cameraFacing: 'user',
+        connectedAt: null,
       },
       peer: null,
       pendingOffer: null,
       pendingCandidates: [],
+      cameraTrack: null,
+      screenStream: null,
     };
   }
 
@@ -266,6 +406,7 @@ export class DirectCallManager {
       stream.getTracks().forEach((track) => track.stop());
       throw new Error('The call was ended before media permissions completed.');
     }
+    session.cameraTrack = stream.getVideoTracks()[0] ?? null;
     this.update(session, { localStream: stream });
   }
 
@@ -302,7 +443,10 @@ export class DirectCallManager {
       if (this.session !== session) return;
       if (peer.connectionState === 'connected') {
         this.clearRingTimeout();
-        this.update(session, { phase: 'connected' });
+        this.update(session, {
+          phase: 'connected',
+          connectedAt: session.view.connectedAt ?? Date.now(),
+        });
       } else if (peer.connectionState === 'failed') {
         this.onError(
           session.view.contactId,
@@ -329,7 +473,11 @@ export class DirectCallManager {
     const peer = session.peer;
     if (!peer?.remoteDescription || session.pendingCandidates.length === 0) return;
     const candidates = session.pendingCandidates.splice(0);
-    await Promise.all(candidates.map((candidate) => peer.addIceCandidate(candidate as RTCIceCandidateInit)));
+    await Promise.all(
+      candidates.map((candidate) =>
+        peer.addIceCandidate(candidate as RTCIceCandidateInit),
+      ),
+    );
   }
 
   private candidateKey(contactId: string, callId: string): string {
@@ -378,6 +526,8 @@ export class DirectCallManager {
       session.peer.onconnectionstatechange = null;
       session.peer.close();
     }
+    session?.screenStream?.getTracks().forEach((track) => track.stop());
+    session?.cameraTrack?.stop();
     session?.view.localStream?.getTracks().forEach((track) => track.stop());
     session?.view.remoteStream?.getTracks().forEach((track) => track.stop());
     this.publish();

@@ -69,6 +69,10 @@ export interface ActiveCall {
   remoteStream: MediaStream | null;
   muted: boolean;
   cameraEnabled: boolean;
+  screenSharing: boolean;
+  speakerEnabled: boolean;
+  cameraFacing: 'user' | 'environment';
+  connectedAt: number | null;
 }
 
 export type SecurePayload =
