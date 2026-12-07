@@ -219,10 +219,10 @@ export default function OnboardingScreen() {
             <Image
               source={require('@/assets/images/icon.png')}
               style={styles.logo}
-              accessibilityLabel="P2P Messenger"
+              accessibilityLabel="Konvo"
             />
             <View>
-              <Text style={[styles.wordmark, { color: colors.foreground }]}>P2P</Text>
+              <Text style={[styles.wordmark, { color: colors.foreground }]}>KONVO</Text>
               <Text style={[styles.wordmarkSub, { color: colors.primary }]}>
                 STEP {step === 'identity' ? '1 OF 2' : '2 OF 2'}
               </Text>
@@ -482,7 +482,7 @@ export default function OnboardingScreen() {
               Device capabilities.{'\n'}Your choice.
             </Text>
             <Text style={[styles.body, { color: colors.mutedForeground }]}>
-              Review what P2P Messenger uses on your phone. Nothing is ever uploaded to a cloud server—you can change these anytime.
+              Review what Konvo uses on your phone. Nothing is ever uploaded to a cloud server—you can change these anytime.
             </Text>
 
             {[
@@ -557,7 +557,7 @@ export default function OnboardingScreen() {
               ]}
             >
               <Text style={[styles.primaryButtonText, { color: colors.primaryForeground }]}>
-                Enter P2P Messenger
+                Enter Konvo
               </Text>
             </Pressable>
 

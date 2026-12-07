@@ -399,7 +399,7 @@ export default function ContactsScreen() {
             />
             <Text style={[styles.directoryHintText, { color: colors.mutedForeground }]}>
               {query
-                ? `No new users matching "@${query}" found yet. Ask your friend to open P2P Messenger so their @username publishes.`
+                ? `No new users matching "@${query}" found yet. Ask your friend to open Konvo so their @username publishes.`
                 : 'Type a friend’s @username above to discover their signed identity and start an encrypted chat.'}
             </Text>
           </View>

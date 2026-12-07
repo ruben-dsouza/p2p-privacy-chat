@@ -321,7 +321,7 @@ export default function ChatsScreen() {
             </View>
             <View>
               <Text style={[styles.title, { color: colors.foreground }]}>
-                P2P Messenger
+                Konvo
               </Text>
               <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
                 @{myUsername} · End-to-end encrypted

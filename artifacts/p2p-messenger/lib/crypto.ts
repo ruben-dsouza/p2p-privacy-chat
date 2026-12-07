@@ -392,7 +392,7 @@ export async function decryptIdentityBackup(
       typeof parsed.iv !== 'string' ||
       typeof parsed.ciphertext !== 'string'
     ) {
-      throw new Error('This is not a supported P2P Messenger backup.');
+      throw new Error('This is not a supported Konvo backup.');
     }
     const baseKey = await subtle().importKey(
       'raw',
